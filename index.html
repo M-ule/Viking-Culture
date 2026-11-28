@@ -72,7 +72,7 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 #productionSections .prodtable td.detailcol,#goalTable td.detailcol,#sleepTable td.detailcol,#powerTable td.detailcol{display:none}
 .expanded #productionSections .prodtable td.detailcol,#panel-wonder.expanded #goalTable td.detailcol,#panel-wonder.expanded #sleepTable td.detailcol,#panel-wonder.expanded #powerTable td.detailcol{display:flex}
 #sleepTable td:nth-child(2),#powerTable td:nth-child(2){grid-column:1/-1}
-#productionSections input,#productionSections select,#productionSections .number-step,.detailrow input,.detailrow select,.detailrow .number-step{height:44px;min-height:44px;font-size:16px;width:100%}
+#productionSections :where(.prodtable) input,#productionSections :where(.prodtable) select,#productionSections :where(.prodtable) .number-step,.detailrow input,.detailrow select,.detailrow .number-step{height:44px;min-height:44px;font-size:16px;width:100%}
 #productionSections .badge{background:#f9eede;color:#17324f;align-self:center;margin:4px 0 0}.number-arrows{width:32px}#convert{overflow-x:auto;-webkit-overflow-scrolling:touch}#conversionCard .result-table{display:table;min-width:650px;width:650px}#convert th,#convert td{min-width:0;width:auto;height:48px;padding:6px;font-size:14px}#convert th:first-child,#convert td:first-child{width:155px;white-space:normal}dialog{padding:16px 12px;width:96vw}.modalhead{gap:8px}.modalhead h2{font-size:19px}.modal-tabs button{flex:1 1 40%;font-size:14px;min-height:44px}.detailrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detailrow label{min-width:0;font-size:14px}.detailrow button{min-width:44px;min-height:44px}.modalhead button,#detailAdd{min-height:44px}
 }
 
@@ -88,7 +88,7 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
   #homes tbody td:first-child,#cityHallBuildings tbody td:first-child,#cityBuildings tbody td:first-child,#construction tbody td:first-child,#territoryTable tbody td:first-child{grid-column:1/-1;min-height:44px;background:#17324f;color:#fff;font-weight:800;padding:10px;border-right:0}
   #homes tbody td:not(:first-child)::before,#cityHallBuildings tbody td:not(:first-child)::before,#cityBuildings tbody td:not(:first-child)::before,#construction tbody td:not(:first-child)::before,#territoryTable tbody td:not(:first-child)::before,#dirhamTable tbody td::before{content:attr(data-label);display:block;padding:4px 5px;border:1px solid #b7c8d2;border-radius:4px;background:#e7eff4;color:#17324f;font-size:12px;font-weight:800;line-height:1.3;text-align:center}
   #dirhamTable tbody td:first-child{position:static;width:auto;background:#fff;color:#263640;font-weight:400}
-  #panel-city input,#panel-city select,#panel-city .number-step{height:44px;min-height:44px;font-size:16px;width:100%}
+  #panel-city :where(table) input,#panel-city :where(table) select,#panel-city :where(table) .number-step{height:44px;min-height:44px;font-size:16px;width:100%}
   #construction td:last-child button{min-height:44px;width:100%}
   #territoryCard .bar label{width:100%}
   #territoryCard .bar .number-step{width:120px}
@@ -519,7 +519,7 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 }
 .home-mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.home-mix label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.home-mix-total{white-space:nowrap;color:var(--blue);font-size:.95em}.home-mix input{width:66px;min-width:55px;height:35px}
 </style>
-<link rel="stylesheet" href="simulator-layout.css?v=20261127f">
+<link rel="stylesheet" href="simulator-layout.css?v=20261129c">
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings">
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" type="button">사진으로 입력</button>
@@ -1511,8 +1511,9 @@ function renderQuestOptions(){
   group.innerHTML=Object.entries(QUEST_REWARDS)
    .filter(([,quest])=>category==='all'||quest.group===category)
    .map(([id,quest])=>{
-    const amounts=Object.entries(quest.items).map(([name,amount])=>'<span>'+shortName(name)+' +'+fmtQty(amount)+'</span>').join(' · ');
-    return '<label><input type="checkbox" data-quest="'+id+'" title="'+quest.name+'"><span>'+amounts+'</span></label>';
+    const summary=Object.entries(quest.items).map(([name,amount])=>shortName(name)+' +'+fmtQty(amount));
+    const amounts=summary.map((text,index)=>'<span>'+text+(index<summary.length-1?' ·':'')+'</span>').join('');
+    return '<label class="quest-bundle"><input type="checkbox" data-quest="'+id+'" title="'+quest.name+'" aria-label="'+escAttr(summary.join(', '))+'"><span class="quest-bundle-amounts">'+amounts+'</span></label>';
    }).join('');
  }
 }

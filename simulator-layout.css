@@ -54,37 +54,57 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 }
 .production-title-meta {
   display: flex;
-  flex: 1;
-  align-items: baseline;
+  flex: 1 1 0;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 5px 12px;
+  gap: 2px 10px;
   min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
 }
-.detail-summary, .quest-reward-note { color: #506674; font-size: 14px; }
+.detail-summary, .quest-reward-note { color: #506674; line-height: 1.5; }
+.quest-reward-note { word-break: keep-all; }
 .detail-summary.applied, .quest-reward-note a { color: var(--blue); font-weight: 700; }
+.quest-reward-note a { font-size: 16px; font-weight: 800; }
 .quest-rewards {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
+  max-width: 100%;
 }
-.quest-rewards label {
+.quest-bundle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 28px;
+  min-width: 0;
+  max-width: 100%;
   font-size: 15px;
   font-weight: 700;
+  line-height: 1.5;
   cursor: pointer;
 }
-.quest-rewards input, .detail-enabled input {
+.quest-bundle input, .detail-enabled input {
+  flex: none;
   width: 18px;
   height: 18px;
+  min-width: 18px;
   min-height: 18px;
   margin: 0;
   accent-color: var(--blue);
 }
-.quest-rewards label > span > span { white-space: nowrap; }
+.quest-bundle-amounts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 3px;
+  min-width: 0;
+}
+.quest-bundle-amounts > span { white-space: nowrap; }
 .goal-quest-settings { margin-bottom: 12px; }
+.goal-quest-settings .quest-reward-note { font-size: 13px; }
 .goal-resource-needs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
 .goal-resource-needs .note { margin: 0; }
 .goal-quest-settings strong { color: var(--blue); }
@@ -157,10 +177,10 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 @media (max-width: 720px) {
   .sectionbar h2 .term-wrap { flex-wrap: nowrap; }
   #bonusSummary, #goalSummary { grid-template-columns: minmax(0, 1fr); }
-  .production-section-title { align-items: flex-start; }
-  .production-title-meta { flex-basis: 100%; font-size: 13px; }
-  #stage2 .production-title-meta { min-width: 0; }
-  .quest-rewards label { min-height: 36px; }
+  .production-section-title { flex-direction: column; align-items: flex-start; }
+  .production-title-meta { font-size: 12px; }
+  .quest-bundle { align-items: flex-start; min-height: 36px; }
+  .quest-bundle input { margin-top: 2px; }
   #tc tr > :first-child { width: 102px; }
   #tc tr > :nth-child(2) { width: 115px; }
   #detailDialog { width: calc(100% - 16px); padding: 14px; }
@@ -273,7 +293,9 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #goalSummary .metric, #bonusSummary .metric { min-height: 74px; padding: 10px 12px; }
   .detail-open-full { display: none; }
   #citySummary { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  #citySummary .metric { grid-column: auto; padding: 12px 14px; }
+  #citySummary .metric { grid-column: auto; padding: 10px; min-height: 0 !important; }
+  #citySummary .metric strong { font-size: 19px !important; }
+  #citySummary .metric a { display: inline-block; min-height: 32px; padding-top: 4px; }
   #cityOverviewCard .territory-controls {
     display: grid;
     grid-template-columns: minmax(0,1fr);
@@ -341,7 +363,8 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #panel-city > .mobile-section-nav { gap: 6px; }
   #detailDialog {
     width: calc(100% - 16px);
-    max-width: none;
+    max-width: 560px;
+    max-height: calc(100dvh - 16px);
     padding: 14px 12px;
   }
   #detailDialog .modalhead button { width: 44px; }
@@ -549,6 +572,7 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 @media (max-width: 720px) {
   main { padding-top: 12px; }
   .tabs { padding-top: 6px; }
+  .mobile-section-nav { flex-wrap: wrap; overflow: visible; }
   .mobile-section-nav a { min-height: 40px; }
   #productionSettings :is(h2, .production-field) .info-tip {
     width: 22px;
@@ -584,9 +608,11 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   .production-field > label { word-break: keep-all; }
   .production-field > .number-step, #productionSettings #wonderName {
     width: 100%;
+    min-height: 48px;
     height: 48px;
     font-size: 16px;
   }
+  .production-field > .number-step { height: 50px; }
   .production-field .number-arrows { width: 38px; flex-basis: 38px; }
   .production-field .number-arrows button { min-height: 0; }
   #productionSettings #wonderName { font-size: clamp(13px, 4.1vw, 16px); }
@@ -705,7 +731,7 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #sleepCard .area-field:last-child, #dirhamCard .area-field:last-child { flex-basis: 100%; }
 }
 @media (max-width: 720px) {
-  #productionSections h2 .info-tip, #panel-wonder h2 .info-tip, .area-field .info-tip {
+  #productionSections h2 .info-tip, #panel-wonder h2 .info-tip, #panel-city h2 .info-tip, .area-field .info-tip {
     width: 22px;
     height: 22px;
     min-width: 22px;
@@ -714,11 +740,17 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #productionSections .detail-open { min-width: 84px; padding-inline: 10px; }
   #productionSections .production-section-title { gap: 4px; }
   #productionSections .production-title-meta { margin-left: 12px; }
-  .quest-rewards { flex-basis: 100%; }
-  #productionSections .quest-reward-note { flex-basis: 100%; }
+  #productionSections .quest-rewards { flex-basis: 100%; }
+  #panel-prod .prodtable :is(.number-step,select,.raw-stock) {
+    height: 48px;
+    min-height: 48px;
+  }
+  #panel-prod .prodtable .number-step input { height: 100%; min-height: 0; }
+  #panel-prod .prodtable .number-arrows,
+  #panel-prod.expanded #t1 .number-arrows { width: 38px; }
   #productionSections .sectionbar, #panel-wonder .sectionbar,
   #panel-city .sectionbar { margin-bottom: 12px; }
-  #wonderView { min-height: 44px; padding-inline: 11px; }
+  #wonderView { min-height: 44px; padding-inline: 11px; font-size: 14px; }
   #wonderSettings .settings {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
@@ -769,6 +801,7 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #construction .construction-empty td { grid-column: 1 / -1; }
   #cityResearchCard .research-search { margin-top: 16px; }
   #cityResearchCard .research-search .area-field { min-width: 0; }
+  #researchStage, #researchSearch { width: 100%; }
   #cityResearchCard .sectionbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   #cityResearchCard .sectionbar .research-budget { grid-column: 1 / -1; }
   #cityResearchCard .research-filter button { min-height: 44px; }
@@ -776,7 +809,7 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 }
 @media (min-width: 360px) and (max-width: 720px) {
   #wonderSettings .settings {
-    grid-template-columns: 67.5px minmax(0, 1fr) 67.5px minmax(0, 1fr);
+    grid-template-columns: 66.5px minmax(0, 1fr) 66.5px minmax(0, 1fr);
   }
 }
 @media (max-width: 359px) {
