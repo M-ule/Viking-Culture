@@ -488,6 +488,17 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 #photoStatus{font-size:14px;flex:1;line-height:1.5}
 #photoImportDialog button:disabled{opacity:.45;cursor:default}
 #photoImportDialog .photo-table input[type=text]{width:100%;box-sizing:border-box}
+.photo-building-layout{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;text-align:left}
+.photo-building-values,.photo-building-line,.photo-building-field{display:flex;align-items:center;gap:6px}
+.photo-building-values:has(.photo-building-line){flex-direction:column;align-items:flex-start}
+.photo-building-field{gap:4px;white-space:nowrap}
+#photoImportDialog .photo-table .photo-building-field input{width:4em;padding-inline:4px}
+#photoImportDialog .photo-table .photo-building-field input[data-kind=level]{width:2.5em}
+.photo-building-notes{text-align:left;font-weight:400}
+.photo-building-notes details{margin-top:5px;font-size:.9em}
+.photo-building-notes summary{cursor:pointer}
+.photo-preview{display:block;width:100%;max-width:240px;height:auto;margin:8px auto 0;border:1px solid #9fb0ba;border-radius:4px}
+.photo-building-notes .photo-preview{max-width:114px;margin-left:0}
 @media(max-width:720px){
   #photoImportDialog{width:calc(100% - 16px);max-width:560px;max-height:calc(100dvh - 24px);padding:14px 12px;border-radius:12px}
   #photoImportDialog .modalhead h2{font-size:18px}
@@ -1948,4 +1959,4 @@ document.addEventListener('focusout',e=>{
 });
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.classList?.contains('amount-input')){e.preventDefault();el.dispatchEvent(new Event('change',{bubbles:true}));if(el.getAttribute('aria-invalid')!=='true')el.blur();}});
 loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();initializeNavigation();
-</script><script src="photo-import.js?v=20261128" defer></script><script src="update-check.js?v=20261125"></script></body></html>
+</script><script src="photo-import.js?v=20261129" defer></script><script src="update-check.js?v=20261125"></script></body></html>

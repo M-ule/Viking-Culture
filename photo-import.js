@@ -872,102 +872,183 @@
     const number=numeric(value,entry.kind==="level");
     return number!==null&&(entry.kind!=="count"||number<=10000)?number:null;
   }
-  function incompleteBuildingSelection(entry,isSelected){
-    if(entry.source!=="buildings")return false;
-    const building=entry.id.replace(/_(lv|count|mix_[1-6])$/,"");
-    return findings.some(row=>row.source==="buildings"&&row.id.startsWith(building+"_")&&!isSelected(row.id));
+  function reviewGroups(){
+    const groups=new Map();
+    for(const entry of findings){
+      const building=entry.source==="buildings"?TYPES.buildings.find(item=>entry.id.startsWith(item.id+"_")):null;
+      const id=building?.id??entry.id;
+      if(!groups.has(id))groups.set(id,{id,label:building?.name??entry.label,building,entries:[]});
+      groups.get(id).entries.push(entry);
+    }
+    return [...groups.values()];
   }
-  function review(){
+  function canSelectField(entry,input){
+    return reviewableValue(entry,input.value)!==null&&
+      (entry.confirmed||!entry.needsReview&&!entry.hasConflict&&!(entry.candidates?.length>1));
+  }
+  function renderReviewField(entry,values,notes,onEdit,unit=""){
+    const number=document.createElement("input");
+    number.type="text";
+    number.inputMode=entry.kind==="stock"?"decimal":"numeric";
+    number.className="photo-amount";
+    number.value=entry.value===null?"":String(entry.value);
+    number.dataset.id=entry.id;
+    number.dataset.kind=entry.kind;
+    number.setAttribute("aria-label",entry.label+" 인식값");
+    number.placeholder=unit?"?":"직접 입력";
+    const changed=()=>{
+      entry.confirmed=reviewableValue(entry,number.value)!==null;
+      onEdit();
+    };
+    number.addEventListener("input",changed);
+    if(unit){
+      const field=document.createElement("span");
+      field.className="photo-building-field";
+      field.append(number,unit);
+      values.append(field);
+    }else values.append(number);
+    const candidates=[...new Set(entry.candidates||[])];
+    if(candidates.length>1||(entry.needsReview&&candidates.length)){
+      const options=document.createElement("div");
+      options.className="photo-candidates";
+      const hint=document.createElement("small");
+      hint.textContent=unit?entry.label+" 후보":"원본과 비교해 후보 선택";
+      options.append(hint);
+      const buttons=[];
+      const update=()=>buttons.forEach(({button,value})=>button.setAttribute("aria-pressed",String(numeric(number.value)===value)));
+      for(const value of candidates){
+        const button=document.createElement("button");
+        button.type="button";
+        const rejected=entry.rejectedCandidates?.includes(value)&&!entry.diagnostics?.some(r=>r.accepted&&numeric(r.text)===value);
+        button.textContent=value.toLocaleString("ko-KR")+(rejected?" (자릿수 불일치)":"");
+        button.setAttribute("aria-label",entry.label+" "+value.toLocaleString("ko-KR")+" 선택");
+        button.addEventListener("click",()=>{
+          number.value=String(value);
+          changed();
+          update();
+        });
+        buttons.push({button,value});
+        options.append(button);
+      }
+      update();
+      number.addEventListener("input",update);
+      notes.append(options);
+    }
+    if(entry.preview){
+      const preview=document.createElement("img");
+      preview.src=entry.preview;
+      preview.alt=entry.label+" 원본 숫자 확대";
+      preview.className="photo-preview";
+      if(unit){
+        const details=document.createElement("details"),summary=document.createElement("summary");
+        summary.textContent=entry.id.includes("_mix_")?entry.label+" 원본 보기":"수량 원본 보기";
+        details.append(summary,preview);
+        notes.append(details);
+      }else notes.append(preview);
+    }
+    if(entry.needsReview&&entry.diagnostics){
+      const details=document.createElement("details"),summary=document.createElement("summary");
+      summary.textContent=entry.id.includes("_mix_")?entry.label+" 판독 내역":"판독 내역";
+      const list=document.createElement("small");
+      list.style.cssText="display:block;white-space:pre-wrap;overflow-wrap:anywhere";
+      list.textContent=entry.diagnostics.map(r=>r.mode+": "+(r.text||"미인식")+(r.accepted?"":" (검증 제외)")).join("\n");
+      details.append(summary,list);
+      notes.append(details);
+    }
+    return number;
+  }
+  function review(groups){
     const root=$p("photoReview");
     root.replaceChildren();
-    if(!findings.length){$p("photoApply").disabled=true;return;}
+    if(!groups.length){$p("photoApply").disabled=true;return;}
     const actions=document.createElement("div");actions.className="photo-review-actions";
     const selectAll=document.createElement("button"),deselectAll=document.createElement("button");
     selectAll.type=deselectAll.type="button";
     selectAll.textContent="모두 선택";deselectAll.textContent="모두 해제";
-    selectAll.addEventListener("click",()=>{
-      const inputs=[...root.querySelectorAll(".photo-amount")];
-      const eligible=new Set(findings.filter((entry,index)=>
-        reviewableValue(entry,inputs[index].value)!==null&&
-        (entry.confirmed||!entry.needsReview&&!entry.hasConflict&&!(entry.candidates?.length>1))
-      ).map(entry=>entry.id));
-      const checks=[...root.querySelectorAll(".photo-select")];
-      for(const [index,check] of checks.entries()){
-        check.checked=eligible.has(check.dataset.id)&&
-          !incompleteBuildingSelection(findings[index],id=>eligible.has(id));
-      }
-      const skipped=checks.filter(check=>!check.checked).length;
-      setApplyStatus(skipped?"입력값이 없거나 확인이 필요한 항목 "+skipped+"개는 선택에서 제외했습니다.":"");
-    });
-    deselectAll.addEventListener("click",()=>{
-      for(const check of root.querySelectorAll(".photo-select"))check.checked=false;
-      setApplyStatus();
-    });
     actions.append(selectAll,deselectAll);root.append(actions);
     const table=document.createElement("table");
     table.className="photo-table";
     const header=document.createElement("thead");
     header.innerHTML="<tr><th>적용</th><th>항목</th><th>인식값 · 수정 가능</th></tr>";
-    table.append(header);
     const body=document.createElement("tbody");
-    for(const entry of findings){
-      const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");
+    const controls=[];
+    for(const group of groups){
+      const tr=document.createElement("tr"),selection=document.createElement("td"),label=document.createElement("td");
       const check=document.createElement("input");
-      check.type="checkbox";check.className="photo-select";check.setAttribute("aria-label",entry.label+" 적용");
-      check.dataset.id=entry.id;
-      a.append(check);
-      b.textContent=entry.label;
-      const caution=entry.extra||(entry.needsReview||entry.candidates?.length>1?"추가 확인 필요":"");
-      if(caution){const small=document.createElement("small");small.className="photo-caution";small.textContent=caution;b.append(small);}
-      const number=document.createElement("input");
-      number.type="text";number.inputMode="decimal";number.className="photo-amount";
-      number.value=entry.value===null?"":String(entry.value);
-      number.dataset.id=entry.id;
-      number.setAttribute("aria-label",entry.label+" 인식값");
-      number.placeholder="직접 입력";
-      number.addEventListener("input",()=>{
-        entry.confirmed=reviewableValue(entry,number.value)!==null;
-        check.checked=entry.confirmed;
-        setApplyStatus();
-      });
+      check.type="checkbox";
+      check.className="photo-select";
+      check.setAttribute("aria-label",group.label+" 적용");
+      check.dataset.id=group.id;
       check.addEventListener("change",()=>setApplyStatus());
-      c.append(number);
-      const candidates=[...new Set(entry.candidates||[])];
-      if(candidates.length>1||(entry.needsReview&&candidates.length)){
-        const options=document.createElement('div');options.className='photo-candidates';
-        const hint=document.createElement('small');hint.textContent='원본과 비교해 후보 선택';options.append(hint);
-        const buttons=[];
-        const update=()=>buttons.forEach(({button,value})=>button.setAttribute('aria-pressed',String(numeric(number.value)===value)));
-        for(const value of candidates){
-          const button=document.createElement('button');button.type='button';
-          const rejected=entry.rejectedCandidates?.includes(value)&&!entry.diagnostics?.some(r=>r.accepted&&numeric(r.text)===value);
-          button.textContent=value.toLocaleString('ko-KR')+(rejected?' (자릿수 불일치)':'');
-          button.setAttribute('aria-label',entry.label+' '+value.toLocaleString('ko-KR')+' 선택');
-          button.setAttribute('aria-pressed','false');
-          button.addEventListener('click',()=>{
-            number.value=String(value);entry.confirmed=true;check.checked=true;update();setApplyStatus();
-          });
-          buttons.push({button,value});options.append(button);
+      selection.append(check);
+      tr.append(selection,label);
+      const fields=[];
+      controls.push({check,fields});
+      const onEdit=()=>{
+        const selected=check.checked;
+        check.checked=fields.every(([entry,input])=>selected?
+          reviewableValue(entry,input.value)!==null:canSelectField(entry,input));
+        setApplyStatus();
+      };
+      const cautions=new Set(group.entries.map(entry=>entry.extra||
+        (entry.needsReview||entry.candidates?.length>1?"추가 확인 필요":"")).filter(Boolean));
+      const showCautions=container=>{
+        for(const message of cautions){
+          const small=document.createElement("small");
+          small.className="photo-caution";
+          small.textContent=message;
+          container.append(small);
         }
-        number.addEventListener('input',update);c.append(options);
+      };
+      if(group.building){
+        label.colSpan=2;
+        label.className="photo-building";
+        const heading=document.createElement("strong");
+        heading.textContent=group.label;
+        const layout=document.createElement("div");
+        layout.className="photo-building-layout";
+        const values=document.createElement("div");
+        values.className="photo-building-values";
+        const notes=document.createElement("div");
+        notes.className="photo-building-notes";
+        label.append(layout,notes);
+        layout.append(heading,values);
+        showCautions(notes);
+        const mixed=group.entries.some(entry=>entry.id.includes("_mix_"));
+        const entries=mixed?[...group.entries].sort((a,b)=>a.id.localeCompare(b.id)):group.entries;
+        for(const entry of entries){
+          let line=values;
+          if(mixed){
+            line=document.createElement("div");
+            line.className="photo-building-line";
+            line.append(entry.id.split("_").at(-1)+"렙");
+            values.append(line);
+          }
+          fields.push([entry,renderReviewField(entry,line,notes,onEdit,entry.kind==="level"?"렙":"개")]);
+        }
+      }else{
+        const values=document.createElement("td");
+        label.textContent=group.label;
+        showCautions(label);
+        const [entry]=group.entries;
+        fields.push([entry,renderReviewField(entry,values,values,onEdit)]);
+        tr.append(values);
       }
-      if(entry.preview){
-        const preview=document.createElement('img');preview.src=entry.preview;
-        preview.alt=entry.label+' 원본 숫자 확대';preview.style.cssText='display:block;width:100%;max-width:240px;height:auto;margin:8px auto 0;border:1px solid #9fb0ba;border-radius:4px';
-        c.append(preview);
-      }
-      if(entry.needsReview&&entry.diagnostics){
-        const details=document.createElement('details'),summary=document.createElement('summary');
-        summary.textContent='판독 내역';details.append(summary);
-        const list=document.createElement('small');list.style.cssText='display:block;white-space:pre-wrap;overflow-wrap:anywhere';
-        list.textContent=entry.diagnostics.map(r=>r.mode+': '+(r.text||'미인식')+(r.accepted?'':' (검증 제외)')).join('\n');details.append(list);b.append(details);
-      }
-      tr.append(a,b,c);body.append(tr);
+      body.append(tr);
     }
+    selectAll.addEventListener("click",()=>{
+      for(const {check,fields} of controls)check.checked=fields.every(([entry,input])=>canSelectField(entry,input));
+      const skipped=controls.filter(({check})=>!check.checked).length;
+      setApplyStatus(skipped?"입력값이 없거나 확인이 필요한 항목 "+skipped+"개는 선택에서 제외했습니다.":"");
+    });
+    deselectAll.addEventListener("click",()=>{
+      for(const {check} of controls)check.checked=false;
+      setApplyStatus();
+    });
     const hint=document.createElement("p");
     hint.className="photo-description";
-    hint.textContent="인식값을 수정한 뒤 적용할 항목을 체크하세요. 건물은 레벨과 수량을 함께 선택하세요.";
-    table.append(body);root.append(table,hint);
+    hint.textContent="인식값을 확인하거나 수정한 뒤 적용할 항목을 체크하세요.";
+    table.append(header,body);root.append(table,hint);
     $p("photoApply").disabled=false;
   }
   function syncPhotoControls(){
@@ -1052,8 +1133,9 @@
         }catch(err){errors.push(progress+" · "+(err?.message||"인식 실패"));}
       }
       findings=mergePhotoRows(results);
-      review();
-      const recognized=findings.filter(item=>item.value!==null||item.candidates?.length).length;
+      const groups=reviewGroups();
+      review(groups);
+      const recognized=groups.filter(group=>group.entries.some(item=>item.value!==null||item.candidates?.length)).length;
       const result=recognized?"인식값 "+recognized+"개 · 사진과 비교한 뒤 적용하세요.":"읽을 수 있는 건물과 보유량이 없습니다.";
       setStatus([result,...errors].join(" / "),!recognized||errors.length>0);
     }catch(err){setStatus(err?.message||"사진 인식에 실패했습니다.",true);}
@@ -1064,20 +1146,22 @@
     setApplyStatus();
     const values={};
     let selected=0;
-    for(const check of $p("photoReview").querySelectorAll(".photo-select")){
-      if(!check.checked)continue;
-      const input=$p("photoReview").querySelector('.photo-amount[data-id="'+check.dataset.id+'"]');
-      const original=findings.find(f=>f.id===check.dataset.id);
-      const value=reviewableValue(original,input.value);
-      if(value===null){setApplyStatus(original.label+" 항목의 "+(original.kind==="level"?"레벨(1~6)을":"숫자를")+" 확인하세요.");return;}
-      values[check.dataset.id]=value;selected++;
+    const entries=new Map(findings.map(entry=>[entry.id,entry]));
+    const selectedRows=[...$p("photoReview").querySelectorAll(".photo-select:checked")].map(check=>
+      [...check.closest("tr").querySelectorAll(".photo-amount")]);
+    for(const inputs of selectedRows){
+      for(const input of inputs){
+        const entry=entries.get(input.dataset.id);
+        const value=reviewableValue(entry,input.value);
+        if(value===null){
+          setApplyStatus(entry.label+"의 "+(entry.kind==="level"?"레벨(1~6)을":"숫자를")+" 확인하세요.");
+          return;
+        }
+        values[entry.id]=value;
+        selected++;
+      }
     }
     if(!selected){setApplyStatus("적용할 항목을 체크하세요.");return;}
-    if(findings.some(entry=>values[entry.id]!==undefined&&
-      incompleteBuildingSelection(entry,id=>values[id]!==undefined))){
-      setApplyStatus("건물의 레벨과 수량은 함께 선택하세요. 같은 건물의 여러 레벨이 표시되면 모든 레벨의 수량을 확인해 주세요.");
-      return;
-    }
     // An imported level and count update that level within an existing
     // detailed setup. Other levels and their operating settings are preserved.
     const detailWarnings=[];
@@ -1188,7 +1272,8 @@
     }
     renderAll();saveState();
     $p("photoImportDialog").close();
-    $p("resetStatus").textContent="사진 입력 "+selected+"개 항목 적용 완료";
+    const applied=selectedRows.filter(inputs=>inputs.some(input=>values[input.dataset.id]!==undefined)).length;
+    $p("resetStatus").textContent="사진 입력 "+applied+"개 항목 적용 완료";
     if(tavernMix.length||(tavernCount!==undefined&&(tavernLv===undefined||tavernLv>=4))){
       $p("resetStatus").textContent+=" · 선술집 총수는 도시 관리에 반영했습니다. 벌꿀 술·건어물의 생산별 건물 수와 레벨은 생산 계산기에서 직접 확인하세요.";
     }
