@@ -1145,7 +1145,6 @@
     if(busy)return;
     setApplyStatus();
     const values={};
-    let selected=0;
     const entries=new Map(findings.map(entry=>[entry.id,entry]));
     const selectedRows=[...$p("photoReview").querySelectorAll(".photo-select:checked")].map(check=>
       [...check.closest("tr").querySelectorAll(".photo-amount")]);
@@ -1158,110 +1157,73 @@
           return;
         }
         values[entry.id]=value;
-        selected++;
       }
     }
-    if(!selected){setApplyStatus("적용할 항목을 체크하세요.");return;}
-    // An imported level and count update that level within an existing
-    // detailed setup. Other levels and their operating settings are preserved.
-    const detailWarnings=[];
-    function updateProduction(building,lv,count){
-      const basic=app.buildings[building],detail=app.details[building];
-      if(detail.enabled&&count!==undefined&&lv!==undefined){
-        const matching=detail.rows.filter(row=>row.lv===lv);
-        if(!matching.length){
-          if(detail.rows.length>=20)return false;
-          detail.rows.push({lv,count,mode:modeForLevel(building,lv,basic.mode),hours:''});
-        }else{
-          let remaining=count;
-          for(const row of matching){
-            row.count=Math.min(row.count,remaining);
-            remaining-=row.count;
-          }
-          matching[0].count+=remaining;
-        }
-      }
-      if(lv!==undefined){basic.lv=lv;basic.mode=modeForLevel(building,lv,basic.mode);}
-      if(count!==undefined)basic.bldgs=detail.enabled?actualBuildings(building):count;
-      return true;
-    }
-    const mixedProductions=new Map();
-    for(const {id,prod,name} of TYPES.buildings){
-      if(!prod)continue;
-      const detail=app.details[prod];
+    if(!selectedRows.length){setApplyStatus("적용할 항목을 체크하세요.");return;}
+    function importedLevels(id){
       const prefix=id+"_mix_";
-      const entries=Object.keys(values).filter(key=>key.startsWith(prefix));
-      if(entries.length){
-        const levels=entries.map(key=>({lv:closestAvailableLevel(prod,Number(key.slice(prefix.length))),count:values[key]}));
-        const added=levels.filter(({lv})=>!detail.rows.some(row=>row.lv===lv)).length;
-        if(detail.enabled&&detail.rows.length+added>20){
-          detailWarnings.push(name+" 상세 구성 한도(20개)에 도달했습니다.");
-          for(const key of entries)delete values[key];
-          selected-=entries.length;
-        }else{
-          mixedProductions.set(prod,levels);
-        }
-        continue;
-      }
-      if(!detail.enabled)continue;
-      const levelKey=id+"_lv",countKey=id+"_count",lv=values[levelKey];
-      if(lv===undefined||detail.rows.length<20||
-        detail.rows.some(row=>row.lv===closestAvailableLevel(prod,lv)))continue;
-      detailWarnings.push(name+" 상세 구성 한도(20개)에 도달했습니다.");
-      delete values[levelKey];
-      delete values[countKey];
-      selected-=2;
+      const mixed=Object.entries(values).filter(([key])=>key.startsWith(prefix))
+        .map(([key,count])=>({lv:Number(key.slice(prefix.length)),count}));
+      if(mixed.length)return mixed;
+      const lv=values[id+"_lv"],count=values[id+"_count"];
+      return lv===undefined||count===undefined?[]:[{lv,count}];
     }
-    if(!selected){setApplyStatus(detailWarnings.join(" "));return;}
+    function applyProduction(building,levels){
+      const basic=app.buildings[building],detail=app.details[building];
+      const counts=new Map();
+      for(const {lv,count} of levels){
+        const level=closestAvailableLevel(building,lv);
+        counts.set(level,(counts.get(level)??0)+count);
+      }
+      const [level]=counts.keys();
+      basic.lv=level;
+      basic.mode=modeForLevel(building,level,basic.mode);
+      basic.bldgs=levels.reduce((sum,row)=>sum+row.count,0);
+      detail.enabled=counts.size>1;
+      // Single-level imports use basic settings. Keep inactive custom rows
+      // available for the user to restore by explicitly re-enabling details.
+      if(detail.enabled){
+        let extraSlots=20-counts.size;
+        detail.rows=[...counts].flatMap(([lv,count])=>{
+          const matching=detail.rows.filter(row=>row.lv===lv).slice(0,1+extraSlots);
+          if(!matching.length)return [{lv,count,mode:modeForLevel(building,lv,basic.mode),hours:""}];
+          extraSlots-=matching.length-1;
+          let remaining=count;
+          const rows=matching.map(row=>{
+            const kept=Math.min(row.count,remaining);
+            remaining-=kept;
+            return {...row,count:kept};
+          });
+          rows[0].count+=remaining;
+          return rows;
+        });
+      }
+    }
+    const cityOverrides={bee:"Beehive_Average",fishpier:"FishingPier_Average",expedition:"ExpeditionPier_Average",harbor:"SailorPort_Average"};
     for(const item of TYPES.buildings){
-      const lv=values[item.id+"_lv"],count=values[item.id+"_count"];
+      const levels=importedLevels(item.id);
+      if(!levels.length)continue;
       if(item.home){
-        const mixed=Object.entries(values)
-          .filter(([key])=>key.startsWith(item.id+"_mix_"))
-          .map(([key,value])=>({lv:Number(key.slice((item.id+"_mix_").length)),count:value}))
-          .filter(group=>group.lv>=1&&group.lv<=6);
-        if(mixed.length){
-          app.city.homeMix??={};
-          app.city.homeMix[item.home]=mixed;
-          const total=mixed.reduce((sum,g)=>sum+g.count,0);
-          const main=[...mixed].sort((a,b)=>b.count-a.count)[0];
-          app.city.homes[item.home]={lv:main.lv,count:total};
-        }else if(lv!==undefined||count!==undefined){
-          if(app.city.homeMix)delete app.city.homeMix[item.home];
-          if(lv!==undefined)app.city.homes[item.home].lv=lv;
-          if(count!==undefined)app.city.homes[item.home].count=count;
-        }
-      } else if(item.prod){
-        const mix=mixedProductions.get(item.prod);
-        if(mix){
-          const detail=app.details[item.prod];
-          if(!detail.enabled){
-            detail.enabled=true;
-            detail.rows=[];
-          }
-          for(const {lv,count} of mix)updateProduction(item.prod,lv,count);
-        }else{
-          if(lv===undefined&&count===undefined)continue;
-          const level=lv===undefined?undefined:closestAvailableLevel(item.prod,lv);
-          updateProduction(item.prod,level,count);
-        }
-        const map={bee:"Beehive_Average",fishpier:"FishingPier_Average",expedition:"ExpeditionPier_Average",harbor:"SailorPort_Average"};
-        if(map[item.id])delete app.city.manual[map[item.id]];
+        const total=levels.reduce((sum,row)=>sum+row.count,0);
+        const main=levels.reduce((max,row)=>row.count>max.count?row:max);
+        app.city.homeMix??={};
+        if(levels.length>1)app.city.homeMix[item.home]=levels;
+        else delete app.city.homeMix[item.home];
+        app.city.homes[item.home]={lv:main.lv,count:total};
+      }else if(item.prod){
+        applyProduction(item.prod,levels);
+        delete app.city.manual[cityOverrides[item.id]];
       }
     }
-    const tavernMix=Object.entries(values).filter(([key])=>key.startsWith('tavern_mix_'));
-    if(tavernMix.length)app.city.manual.Workshop_Tavern=tavernMix.reduce((sum,[,count])=>sum+count,0);
-    const tavernLv=values.tavern_lv,tavernCount=values.tavern_count;
-    if(tavernCount!==undefined){
-      app.city.manual.Workshop_Tavern=tavernCount;
-      if(tavernLv!==undefined&&tavernLv<4){
-        if(!updateProduction("벌꿀 술",tavernLv,tavernCount))detailWarnings.push("벌꿀 술 상세 구성 한도(20개)에 도달했습니다.");
-        if(!app.details["건어물"].enabled)app.buildings["건어물"].bldgs=0;
+    const taverns=importedLevels("tavern");
+    const needsTavernAllocation=taverns.some(row=>row.lv>=4);
+    if(taverns.length){
+      app.city.manual.Workshop_Tavern=taverns.reduce((sum,row)=>sum+row.count,0);
+      if(!needsTavernAllocation){
+        applyProduction("벌꿀 술",taverns);
+        app.details["건어물"].enabled=false;
+        app.buildings["건어물"].bldgs=0;
       }
-    }
-    if(tavernLv!==undefined&&tavernLv<4){
-      app.buildings["벌꿀 술"].lv=tavernLv;
-      app.buildings["벌꿀 술"].mode=modeForLevel("벌꿀 술",tavernLv,app.buildings["벌꿀 술"].mode);
     }
     const stocks={penny:["city","pennyStock"],honey:["벌집","stock"],fish:["부두","stock"],mead:["벌꿀 술","stock"],dried:["건어물","stock"],pottery:["도자기 보물"],gold:["황금 보물"],spice:["향신료 보물"],gem:["보석 보물"]};
     for(const [key,destination]of Object.entries(stocks)){
@@ -1272,12 +1234,10 @@
     }
     renderAll();saveState();
     $p("photoImportDialog").close();
-    const applied=selectedRows.filter(inputs=>inputs.some(input=>values[input.dataset.id]!==undefined)).length;
-    $p("resetStatus").textContent="사진 입력 "+applied+"개 항목 적용 완료";
-    if(tavernMix.length||(tavernCount!==undefined&&(tavernLv===undefined||tavernLv>=4))){
+    $p("resetStatus").textContent="사진 입력 "+selectedRows.length+"개 항목 적용 완료";
+    if(needsTavernAllocation){
       $p("resetStatus").textContent+=" · 선술집 총수는 도시 관리에 반영했습니다. 벌꿀 술·건어물의 생산별 건물 수와 레벨은 생산 계산기에서 직접 확인하세요.";
     }
-    if(detailWarnings.length)$p("resetStatus").textContent+=" · "+detailWarnings.join(" ");
     $p("resetStatus").scrollIntoView({block:"nearest",behavior:"smooth"});
   }
   $p("photoImportBtn").addEventListener("click",()=>{$p("photoImportDialog").showModal();});
