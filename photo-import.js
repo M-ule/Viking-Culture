@@ -886,6 +886,11 @@
     return reviewableValue(entry,input.value)!==null&&
       (entry.confirmed||!entry.needsReview&&!entry.hasConflict&&!(entry.candidates?.length>1));
   }
+  function syncTavernHelp(){
+    const hasMixedLevel=findings.some(entry=>/^tavern_mix_[4-6]$/.test(entry.id));
+    const level=numeric($p("photoReview").querySelector('[data-id="tavern_lv"]')?.value,true);
+    $p("tavernAllocationHelp").hidden=!hasMixedLevel&&!(level>=4);
+  }
   function renderReviewField(entry,values,notes,onEdit,unit=""){
     const number=document.createElement("input");
     number.type="text";
@@ -989,6 +994,7 @@
         check.checked=fields.every(([entry,input])=>selected?
           reviewableValue(entry,input.value)!==null:canSelectField(entry,input));
         setApplyStatus();
+        if(group.id==="tavern")syncTavernHelp();
       };
       const cautions=new Set(group.entries.map(entry=>entry.extra||
         (entry.needsReview||entry.candidates?.length>1?"추가 확인 필요":"")).filter(Boolean));
@@ -1049,6 +1055,7 @@
     hint.className="photo-description";
     hint.textContent="인식값을 확인하거나 수정한 뒤 적용할 항목을 체크하세요.";
     table.append(header,body);root.append(table,hint);
+    syncTavernHelp();
     $p("photoApply").disabled=false;
   }
   function syncPhotoControls(){
@@ -1057,6 +1064,7 @@
   }
   function clearPhotoResults(message){
     setApplyStatus();findings=[];$p('photoReview').replaceChildren();$p('photoApply').disabled=true;
+    syncTavernHelp();
     setStatus(message);syncPhotoControls();
   }
   function resetPhotos(){
@@ -1106,6 +1114,7 @@
     const files=Array.from($p("photoFiles").files);
     if(!files.length){setStatus("사진을 선택해 주세요.",true);return;}
     findings=[];setApplyStatus();$p("photoReview").replaceChildren();
+    syncTavernHelp();
     busy=true;$p("photoScan").disabled=true;$p("photoApply").disabled=true;syncPhotoControls();
     try{
       setStatus("인식 엔진 준비 중… 처음 이용할 때 다운로드가 필요합니다.");

@@ -519,7 +519,7 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 }
 .home-mix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.home-mix label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.home-mix-total{white-space:nowrap;color:var(--blue);font-size:.95em}.home-mix input{width:66px;min-width:55px;height:35px}
 </style>
-<link rel="stylesheet" href="simulator-layout.css?v=20261129c">
+<link rel="stylesheet" href="simulator-layout.css?v=20261129d">
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings">
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" type="button">사진으로 입력</button>
@@ -585,12 +585,12 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 </dialog>
 <dialog id="detailDialog" aria-labelledby="detailTitle">
 <div class="modalhead"><div><h2 id="detailTitle">건물 상세 설정</h2>
-<p class="note">서로 다른 레벨·생산 방식의 건물은 나누어 입력하세요.</p></div>
+<p class="note" id="detailSubtitle">서로 다른 레벨·생산 방식의 건물은 나누어 입력하세요.</p></div>
 <button data-close="detailDialog" type="button" aria-label="상세 설정 닫기">×</button></div>
 <div id="detailTabs" class="modal-tabs" role="group" aria-label="생산 항목 선택"></div>
 <div class="detail-content"><div class="detail-toggle-box"><span>상세 설정</span>
 <label class="detail-enabled"><input id="detailEnabled" type="checkbox"> 이 항목에 상세 설정 적용</label></div>
-<p class="note" id="detailGuidance">운영 시간을 비우면 해당 항목의 운영 시간을 사용합니다.</p>
+<p class="note" id="detailGuidance">운영 시간이 빈칸이면 해당 항목의 운영 시간을 사용합니다.</p>
 <p id="detailResult" class="detail-result" role="status"></p><div id="detailRows"></div></div>
 <div class="detail-footer"><button id="detailAdd" type="button">+ 건물 구성 추가</button><button data-close="detailDialog" class="primary-action" type="button">완료</button></div>
 </dialog>
@@ -600,11 +600,16 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 <div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label><small class="photo-description">건물 목록과 보유량 사진을 함께 선택하세요. 겹치는 건물은 한 번만 집계합니다.</small></div></div>
 <div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">건물 목록과 보유량 사진을 함께 선택할 수 있습니다.</span></div>
 <div id="photoReview" class="photo-review"></div>
-<p class="photo-description">선술집 레벨 4 이상은 벌꿀 술·건어물 생산 건물 수를 생산 계산기에서 따로 지정하세요.</p>
+<p class="photo-description">사진에 표시된 건물과 보유량을 읽습니다. 보유량은 ‘동맹 문화 생산물’ 탭과 상단 자원 표시줄이 함께 보이는 화면을 올려 주세요.</p>
+<p class="photo-description" id="tavernAllocationHelp" hidden>레벨 4 이상 선술집의 총수는 도시 관리에 반영됩니다. 벌꿀 술·건어물별 건물 수는 생산 계산기에서 따로 지정하세요.</p>
 <p id="photoApplyStatus" role="status" class="photo-description" hidden></p>
 <div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div>
-</dialog><dialog id="resetDialog"><div class="modalhead"><h2>생산 계산기 초기화</h2><button data-close="resetDialog" aria-label="초기화 창 닫기">닫기</button></div><p class="note">생산 설정과 보유량을 초기화합니다. 도시 관리 입력값과 연구 계획은 유지됩니다.</p><div class="bar"><button id="factory" class="danger">기본값으로 초기화</button><button type="button" data-close="resetDialog">취소</button></div></dialog>
-<dialog id="researchDialog"><div class="modalhead"><h2 id="researchTitle"></h2><button data-close="researchDialog">닫기</button></div><p id="researchInfo"></p><div class="bar"><button id="currentResearch">현재 완료 선택/해제</button><button id="targetResearch">목표 선택/해제</button></div></dialog>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+<div class="modalhead"><h2 id="resetTitle">생산 계산기 초기화</h2><button type="button" data-close="resetDialog" aria-label="닫기">×</button><p class="note">생산 설정과 보유량을 초기화합니다. 도시 관리 입력값과 연구 계획은 유지됩니다.</p></div>
+<div class="reset-actions"><button type="button" id="factory" class="danger" autofocus>최초값으로 초기화</button><button type="button" data-close="resetDialog">취소</button></div>
+</dialog>
+<dialog id="researchDialog" aria-labelledby="researchTitle"><div class="modalhead"><h2 id="researchTitle"></h2><button type="button" data-close="researchDialog">닫기</button></div><p id="researchInfo"></p><div class="bar"><button type="button" id="currentResearch">완료로 지정</button><button type="button" id="targetResearch">목표 연구로 지정</button></div></dialog>
 
 
 
@@ -1397,34 +1402,93 @@ function decorateNumbers(root=document){root.querySelectorAll('input[type="numbe
 function labelInputs(target){const root=$(target);root.querySelectorAll('table').forEach(table=>{const hs=[...table.querySelectorAll('thead th')];const specs=hs.map(th=>{const label=th.dataset.label||th.querySelector('.term-text')?.textContent||th.textContent.trim(),tip=th.dataset.help||TOOLTIPS[label]||'';th.dataset.label=label;th.dataset.help=tip;if(!th.querySelector('.term-wrap'))th.innerHTML=termHtml({label,tip});return{label,tip}});table.querySelectorAll('tbody tr').forEach(row=>{if(row.classList.contains('construction-empty'))return;const first=row.cells[0];let name='항목';if(first){const clone=first.cloneNode(true);clone.querySelectorAll('.mobilelabel').forEach(n=>n.remove());name=clone.textContent.trim()||'항목'}[...row.cells].forEach((cell,j)=>{const s=specs[j]||{label:'',tip:''};cell.dataset.label=s.label;cell.querySelector(':scope > .mobilelabel')?.remove();const mobile=document.createElement('span');mobile.className='mobilelabel';mobile.textContent=s.label;if(j>0||target==='construction')cell.insertBefore(mobile,cell.firstChild)});row.querySelectorAll('input,select').forEach(el=>{if(el.hasAttribute('aria-label'))return;const index=el.closest('td')?.cellIndex??0;el.setAttribute('aria-label',name+' '+(specs[index]?.label||'입력값'))})})});decorateNumbers(root)} function table(target,labels,rows){$(target).innerHTML='<table class="result-table">'+head(labels)+'<tbody>'+rows.join('')+'</tbody></table>';labelInputs(target)}
 
 function decorateTipLabels(root=document){root.querySelectorAll('[data-tip-key]').forEach(el=>{if(el.dataset.tipReady)return;const key=el.dataset.tipKey,tip=TOOLTIPS[key];if(!tip)return;const node=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!node)return;const span=document.createElement('span');span.className='term-label';span.innerHTML='<span class="term-text">'+node.textContent.trim()+'</span>'+infoIcon(key,tip);node.replaceWith(span,document.createTextNode(' '));el.dataset.tipReady='1'})}
-function initTermTooltips(){if($('termTooltip'))return;const box=document.createElement('div');box.id='termTooltip';box.className='term-tooltip';box.setAttribute('role','tooltip');document.body.appendChild(box);let active=null;const hide=()=>{box.classList.remove('show');active=null};const show=el=>{if(!el?.dataset.tip)return;const dialog=el.closest('dialog'),host=dialog||document.body;if(box.parentElement!==host)host.appendChild(box);active=el;box.textContent=el.dataset.tip;box.classList.add('show');box.style.left='12px';box.style.top='12px';requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect(),pad=12,bounds=dialog?dialog.getBoundingClientRect():{left:0,top:0,right:innerWidth,bottom:innerHeight};let left=r.left+r.width/2-b.width/2;left=Math.max(bounds.left+pad,Math.min(left,bounds.right-b.width-pad));let top=r.top-b.height-10;if(top<bounds.top+pad)top=r.bottom+10;top=Math.max(bounds.top+pad,Math.min(top,bounds.bottom-b.height-pad));box.style.left=left+'px';box.style.top=top+'px'})};document.addEventListener('pointerover',e=>{const el=e.target.closest?.('.info-tip');if(el)show(el)});document.addEventListener('pointerout',e=>{const el=e.target.closest?.('.info-tip');if(el&&!el.contains(e.relatedTarget))hide()});document.addEventListener('focusin',e=>{const el=e.target.closest?.('.info-tip');if(el)show(el)});document.addEventListener('focusout',e=>{if(e.target.closest?.('.info-tip'))hide()});document.addEventListener('click',e=>{const el=e.target.closest?.('.info-tip');if(el){e.preventDefault();e.stopPropagation();
- if((e.detail===0||!matchMedia('(hover:hover) and (pointer:fine)').matches)&&!el.closest('dialog')){
-  hide();$('termHelpTitle').textContent=el.getAttribute('aria-label');$('termHelpText').textContent=el.dataset.tip;
-  $('termHelpDialog').showModal();return;
- }
- if(active===el&&box.classList.contains('show'))hide();else{el.focus({preventScroll:true});show(el)}}else hide()});addEventListener('scroll',hide,true);addEventListener('resize',hide)}
+function initTermTooltips(){
+ const dialog=$('termHelpDialog'),box=document.createElement('div');
+ const mouse=matchMedia('(hover:hover) and (pointer:fine)');
+ box.id='termTooltip';
+ box.className='term-tooltip';
+ box.setAttribute('role','tooltip');
+ document.body.appendChild(box);
+ const hide=()=>box.classList.remove('show');
+ const show=el=>{
+  if(!el?.dataset.tip)return;
+  const host=el.closest('dialog')||document.body;
+  if(box.parentElement!==host)host.append(box);
+  box.textContent=el.dataset.tip;
+  box.classList.add('show');
+  box.style.left=box.style.top='12px';
+  requestAnimationFrame(()=>{
+   const r=el.getBoundingClientRect(),b=box.getBoundingClientRect(),pad=12;
+   const bounds=host===document.body?{left:0,top:0,right:innerWidth,bottom:innerHeight}:host.getBoundingClientRect();
+   const left=Math.max(bounds.left+pad,Math.min(r.left+(r.width-b.width)/2,bounds.right-b.width-pad));
+   const above=r.top-b.height-10;
+   const top=Math.max(bounds.top+pad,Math.min(above>=bounds.top+pad?above:r.bottom+10,bounds.bottom-b.height-pad));
+   box.style.left=left+'px';
+   box.style.top=top+'px';
+  });
+ };
+ document.addEventListener('pointerover',e=>{
+  const el=e.target.closest?.('.info-tip');
+  if(el&&mouse.matches)show(el);
+ });
+ document.addEventListener('pointerout',e=>{
+  const el=e.target.closest?.('.info-tip');
+  if(el&&!el.contains(e.relatedTarget))hide();
+ });
+ document.addEventListener('focusin',e=>{
+  const el=e.target.closest?.('.info-tip');
+  if(el&&mouse.matches)show(el);
+ });
+ document.addEventListener('focusout',e=>{if(e.target.closest?.('.info-tip'))hide();});
+ document.addEventListener('click',e=>{
+  const el=e.target.closest?.('.info-tip');
+  if(!el){hide();return;}
+  e.preventDefault();
+  if(e.detail>0&&mouse.matches){show(el);return;}
+  hide();
+  $('termHelpTitle').textContent=el.getAttribute('aria-label');
+  $('termHelpText').textContent=el.dataset.tip;
+  dialog.showModal();
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')hide();
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.info-tip[role="button"]')){
+   e.preventDefault();
+   e.target.click();
+  }
+ });
+ addEventListener('scroll',hide,true);
+ addEventListener('resize',hide);
+}
 
 
 // Arabia's common rendering and interactions, backed by Viking's retained engine.
 Object.assign(TOOLTIPS,{
  '불가사의':'선택한 불가사의에 따라 생산 보너스와 추가 인원이 달라집니다.',
- '보너스 적용 레벨':'현재 적용 중인 불가사의 보너스 레벨입니다.',
+ '보너스 적용 레벨':'현재 적용받는 불가사의 보너스 레벨입니다.',
+ '기본 운영 시간(h)':'항목별 운영 시간이 빈칸이면 이 시간을 사용합니다. 0은 생산하지 않습니다.',
+ '운영 시간(h)':'빈칸은 기본 운영 시간을 사용합니다. 0은 생산하지 않습니다.',
+ '예상 생산량':'현재 구성과 운영 시간에 따른 생산량입니다.',
  '불가사의 보너스':'선택한 불가사의에서 적용받는 생산 보너스와 추가 일꾼·선원을 표시합니다.',
  '조정 필요 생산 항목':'현재 보유량과 예상 생산량으로 소비량을 충당하지 못하는 자원입니다.',
- '기초 자원':'꿀·생선의 예상 생산량과 소비량을 계산합니다.',
+ '기초 자원':'보유량과 예상 생산량을 생산 계획에 필요한 원료량과 비교합니다.',
  '중간 자원':'벌꿀 술·건어물의 생산량과 소비량, 생산에 필요한 꿀·생선의 양을 계산합니다.',
- '상품':'탐험 부두와 선원 항구의 상품 생산량을 계산합니다.',
- '생산 방식':'한 번 생산을 완료하는 데 걸리는 주기입니다. 기초 자원은 연속 생산하며 중간 자원·상품은 완료한 생산 주기만 반영합니다.',
+ '상품':'완료한 생산 주기를 기준으로 탐험 부두와 선원 항구의 생산량과 소비량을 계산합니다.',
+ '생산 방식':'연속 생산은 운영 시간만큼, 주기 생산은 완료한 횟수만 생산량·소비량에 반영합니다.',
  '소비·필요량':'소비는 다른 생산에 사용되는 자원량, 필요는 해당 건물의 생산에 필요한 원료량입니다. 상품의 목표 필요량은 불가사의 목표 레벨까지 요구되는 수량입니다.',
  '상세 설정':'같은 생산 항목의 건물별 레벨·생산 방식·건물 수·운영 시간을 개별 설정합니다.',
  '최대 도달(생선 기준)':'보유 상품·건어물과 보유·예상 생산 생선을 기준으로 최대 도달 레벨을 계산합니다. 부족한 상품은 Lv6·30분 일반 생산과 2시간 단일 생산을 조합해 생선 소비를 최소화합니다. 퀘스트 상품 보상을 반영하며, 꿀·벌꿀 술은 충분하다고 가정하며, 상품 생산에 걸리는 시간은 고려하지 않습니다.',
- '수면 대비 자원 확보':'취침 전에 걸어둘 모든 생산 예약의 원료를 미리 확보할 수 있는지 확인합니다. 건물 수·레벨·예약 주기·횟수와 선택한 퀘스트 보상을 반영합니다. 취침 전에 수령할 보상만 선택하세요. 수면 중 생산된 자원은 다른 예약의 원료로 사용하지 않습니다.',
+ '목표 달성 현황':'설정한 운영 시간 기준으로 목표에 필요한 상품이 얼마나 남거나 부족한지 확인합니다.',
+ '구간 필요량':'현재 레벨 다음부터 목표 레벨까지 요구하는 상품량입니다.',
+ '수면 대비 자원 확보':'취침 전에 예약 생산에 필요한 원료를 확보할 수 있는지 확인합니다. 현재 보유량과 취침 전 생산·소비를 반영합니다. 퀘스트 보상은 취침 전에 수령할 보상만 선택하세요.',
+ '수면까지 남은 시간(h)':'건물별 운영 시간 설정을 적용하며, 취침 전까지의 생산·소비만 계산합니다. 이 칸을 비우면 기본 운영 시간을 사용합니다.',
+ '예약 횟수':'건물 1채당 예약할 생산 횟수입니다. 모든 예약에 필요한 원료를 취침 전까지 확보해야 합니다.',
  '총 필요량':'수면 전 소비와 수면 중 생산에 필요한 자원의 합계입니다.',
  '취침 전 확보량':'현재 보유량에 취침 전 생산량을 더하고 취침 전 소비량을 뺀 수량입니다. 수면 중 생산량은 포함하지 않습니다.',
  '생산력 환산표':'Lv6 건물 1채의 생산력을 100으로 봅니다. 주기 생산은 30분, 꿀·생선은 연속 생산을 기준으로 환산합니다.',
  '현재 생산력':'현재 건물 구성과 운영 시간을 반영한 생산력입니다. 상세 설정을 사용하면 건물별 운영 시간도 반영합니다.',
- '필요 생산력':'목표 달성에 부족한 수량을 운영 시간 내 생산하기 위해 필요한 생산력입니다.',
- '생산력 차이':'현재 생산 능력에서 필요 생산력을 뺀 값입니다. 수면 대비에서는 취침 전 생산·소비와 모든 예약 원료를 반영한 잔여/부족도 확인하세요.',
+ '필요 생산력':'보유량을 반영해, 목표 달성에 추가로 필요한 생산력입니다.',
+ '생산력 차이':'현재 생산력 − 필요 생산력입니다. 음수이면 생산력이 부족합니다.',
  '현재 일꾼':'시청·주택과 불가사의 보너스로 확보한 일꾼입니다.',
  '현재 선원':'시청·주택과 불가사의 보너스로 확보한 선원입니다.',
  '사용 선원':'현재 생산 건물에 필요한 선원입니다.',
@@ -1435,16 +1499,17 @@ Object.assign(TOOLTIPS,{
  '해안 영토(칸)':'현재 해금한 해안 영토 칸 수를 입력합니다. 1칸은 3×3입니다.',
  '건물 구성':'생산 건물 수를 생산 계산기와 연동합니다. 선술집은 벌꿀 술·건어물 건물 수의 합계입니다. 직접 입력한 수는 도시 현황에만 적용됩니다.',
  '페니 현황·사용 계획':'현재 보유량과 예상 생산량에서 건설·업그레이드·연구 비용을 차감하여 잔여 페니를 계산합니다.',
- '시간당 생산량':'비우면 시청 Lv1과 입력한 주택 구성에 불가사의 보너스를 적용해 자동 계산합니다. 직접 입력할 때는 게임 내 시간당 생산량을 입력하세요.',
+ '시간당 생산량':'게임에 표시된 실제 시간당 생산량을 입력하세요. 빈칸이면 시청 Lv1과 입력한 주택 구성에 불가사의 보너스를 적용해 계산합니다.',
  '도시 현황':'현재 구성의 일꾼·선원과 육지·해안 면적, 건설·연구 계획 후 페니를 확인합니다.',
- '건물 건설 비용':'현재 레벨에서 목표 레벨까지의 페니·보석 비용입니다. 현재 레벨 0은 새 건물 건설을 뜻합니다.',
- '연구':'완료한 연구와 목표 연구를 선택합니다. 필요한 선행 연구와 연구 비용은 자동으로 계산합니다.',
+ '주택·건물 구성':'생산 건물 수는 생산 계산기와 연동됩니다. 직접 입력한 건물 수가 있으면 도시 관리에서 그 값을 우선 적용합니다.',
+ '건물 건설 비용':'현재 레벨에서 목표 레벨까지의 건설·업그레이드 비용을 계산합니다. 현재 레벨 0은 새 건물 건설을 뜻합니다. 건설할 건물을 배치하려면 주택·건물 구성에서 입력하세요.',
+ '연구':'완료한 연구와 목표 연구를 선택하세요. 필요한 선행 연구를 포함하고, 이미 완료한 연구의 비용은 제외합니다.',
  '소요 시간':'현재 건물 구성과 생산 방식으로 부족량을 확보하는 데 필요한 가동 시간입니다. 입력한 운영 시간을 넘어도 계산하며, 운영 시간이 0인 건물은 제외합니다. 원료 부족 대기 시간은 고려하지 않습니다.'
 });
 // Reuse the same wording and tooltip behavior for all headings and inputs.
 for(const key of Object.keys(TOOLTIPS))if(key.includes('디르함'))TOOLTIPS[key.replaceAll('디르함','페니')]=TOOLTIPS[key].replaceAll('디르함','페니');
 TOOLTIPS['자원']='바이킹의 기초·중간 자원인 꿀·생선·벌꿀 술·건어물입니다.';
-TOOLTIPS['목표 레벨 생산력 비교']='보물과 중간 자원의 보유량 및 선택한 퀘스트 보상을 반영해 필요한 생산력을 비교합니다. 원료는 설정한 생산 방식을 Lv6 기준으로 환산하며, 두 보물을 함께 생산하는 주기의 소비는 한 번만 계산합니다.';
+TOOLTIPS['목표 레벨 생산력 비교']='설정한 운영 시간 안에 목표량을 만들 수 있는지 비교합니다. 보유량과 선택한 퀘스트 보상을 반영하고, 원료량은 설정한 생산 방식에 대응하는 Lv6 기준으로 환산합니다. 두 보물을 함께 생산하는 주기의 소비는 한 번만 계산합니다.';
 TOOLTIPS['페니 현황']='현재 보유량과 예상 생산량을 합하고 건설·목표 연구 비용을 차감한 잔여/부족을 표시합니다.';
 function shortName(t){return t.replace(' 보물','');}
 function fmtPenny(value){if(!Number.isFinite(value))return '—';const abs=Math.abs(value),unit=abs>=1e6?1e6:abs>=100000?1000:1;return unit===1?fmtQty(value):(value/unit).toLocaleString('en-US',{maximumFractionDigits:2})+(unit===1e6?'M':'K');}
@@ -1562,9 +1627,9 @@ renderGoal=function(required=targetRequirements()){
  $('goalMeadNeed').innerHTML='목표까지 추가 생산할 벌꿀 술 <strong>'+amountHtml(required.productionNeed['벌꿀 술'])+'</strong>';
  const driedTip=required.honeyForDried>0?infoIcon('꿀 필요량','건어물 추가 생산에도 꿀 '+fmtQty(required.honeyForDried)+'이 필요합니다. 전체 필요량에서 현재 꿀 보유량을 차감해 표시합니다.'):'';
  $('goalHoneyNeed').innerHTML='목표까지 추가 생산할 꿀 <strong>'+amountHtml(required.productionNeed['벌집'])+'</strong>'+driedTip;
- const labels=['상품',{label:'잔여/부족',tip:'예상 보유량에서 목표까지의 구간 필요량을 뺀 값입니다.'},'구간 필요량',
-  {label:'현재 보유량',tip:'입력한 보물 보유량에 선택한 퀘스트 보상을 더한 값입니다.'},'예상 생산량',
-  {label:'예상 보유량',tip:'입력한 보물 보유량에 퀘스트 보상과 예상 생산량을 더한 값입니다.'},'소요 시간'];
+ const labels=['상품',{label:'잔여/부족',tip:'현재 보유량 + 선택한 퀘스트 보상 + 예상 생산량 − 구간 필요량입니다. 양수는 남는 양, 음수는 부족한 양입니다.'},'구간 필요량',
+  {label:'현재 보유량',tip:'입력한 보유량에 선택한 퀘스트 보상을 더한 값입니다.'},'예상 생산량',
+  {label:'예상 보유량',tip:'보상 포함 보유량에 예상 생산량을 더한 값입니다.'},'소요 시간'];
  $('tw').innerHTML=head(labels)+'<tbody>'+TREASURE_NAMES.map(name=>{
   const stock=plannedStock(name),out=producedOf(name),need=wonderNeed(name),expected=stock+out,remain=need>0?expected-need:Math.max(0,expected);
   return '<tr>'+td(shortName(name))+td(amountHtml(remain),'calc '+(remain<0?'bad':'ok'))+
@@ -1797,6 +1862,7 @@ function showDetail(building=null){
  if(building)detailBuilding=building;
  const group=DETAIL_GROUPS[detailGroup],d=app.details[detailBuilding];
  $('detailTitle').textContent=group.title;
+ $('detailSubtitle').textContent=detailGroup==='base'?'서로 다른 레벨의 건물은 나누어 입력하세요.':'서로 다른 레벨·생산 방식의 건물은 나누어 입력하세요.';
  renderDetailResult();
  $('detailTabs').innerHTML=group.buildings.map(b=>'<button type="button" data-native-building="'+b+'" class="'+(b===detailBuilding?'active':'')+'" aria-pressed="'+String(b===detailBuilding)+'">'+(OUTPUT_LABEL[b]||b)+'</button>').join('');$('detailEnabled').checked=d.enabled;$('detailAdd').disabled=!d.enabled||d.rows.length>=20;
  $('detailRows').innerHTML=d.rows.map((r,j)=>'<div class="detailrow" data-native-row="'+j+'"><label data-tip-key="레벨">레벨'+cityNumber(r.lv,'data-native-field="lv" min="'+availableLevels(detailBuilding)[0]+'" max="6"')+'</label><label data-tip-key="생산 방식">생산 방식<select data-native-field="mode">'+modesFor(detailBuilding,r.lv).map(m=>'<option value="'+m+'"'+(r.mode===m?' selected':'')+'>'+modeLabel(m)+'</option>').join('')+'</select></label><label data-tip-key="건물 수">건물 수'+cityNumber(r.count,'data-native-field="count" min="0"')+'</label><label data-tip-key="운영 시간(h)">운영 시간(h)<input type="number" data-native-field="hours" value="'+r.hours+'" step="any" min="0" placeholder="기본"></label><button type="button" data-native-remove="'+j+'" aria-label="구성 삭제">×</button></div>').join('');
@@ -1837,6 +1903,24 @@ function syncSavedProduction(){
 $('manualSave').onclick=()=>{try{localStorage.setItem(STORAGE_KEY+'_manual',JSON.stringify(productionSnapshot()));syncSavedProduction();$('resetStatus').textContent='기준값 저장 완료';}catch(e){$('resetStatus').textContent='저장할 수 없습니다';}};
 $('resetBtn').onclick=()=>$('resetDialog').showModal();$('restore').onclick=()=>{try{const raw=localStorage.getItem(STORAGE_KEY+'_manual');if(!raw){$('resetStatus').textContent='저장한 입력값이 없습니다';return;}applyProductionInputs(normalizeLoaded(JSON.parse(raw)));renderAll();saveState();$('resetStatus').textContent='기준값 불러오기 완료';}catch(e){$('resetStatus').textContent='저장값을 불러올 수 없습니다';}};$('factory').onclick=()=>{resetState();$('resetDialog').close();};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+for(const id of ['resetDialog','detailDialog']){
+ const dialog=$(id);
+ const outside=e=>{
+  const {left,right,top,bottom}=dialog.getBoundingClientRect();
+  return e.target===dialog&&(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom);
+ };
+ let startedOutside=false;
+ dialog.addEventListener('pointerdown',e=>{startedOutside=outside(e);});
+ dialog.addEventListener('click',e=>{
+  if(startedOutside&&outside(e))dialog.close();
+  startedOutside=false;
+ });
+}
+$('researchDialog').addEventListener('close',()=>{
+ const root=getComputedStyle($('researchMobile')).display==='none'?$('researchTree'):$('researchMobile');
+ restoreResearchFocus(activeTech,root);
+});
+
 $('detailEnabled').onchange=e=>{const detail=app.details[detailBuilding];detail.enabled=e.target.checked;if(detail.enabled&&!detail.rows.length)seedDetail(detailBuilding);normalizeDetail(detailBuilding);renderAll();showDetail();saveState();};
 $('detailAdd').onclick=()=>{const d=app.details[detailBuilding],s=app.buildings[detailBuilding];if(!d.enabled||d.rows.length>=20)return;d.rows.push({lv:s.lv,mode:s.mode,count:1,hours:''});normalizeDetail(detailBuilding);renderAll();showDetail();saveState();};
 $('detailRows').onchange=e=>{const el=e.target,r=app.details[detailBuilding].rows[Number(el.closest('[data-native-row]')?.dataset.nativeRow)],k=el.dataset.nativeField;if(!r||!k)return;r[k]=k==='mode'?el.value:k==='hours'&&el.value===''?'':num(el.value);if(k==='lv'){r.lv=closestAvailableLevel(detailBuilding,r.lv);r.mode=modeForLevel(detailBuilding,r.lv,r.mode);}normalizeDetail(detailBuilding);renderAll();
@@ -1878,11 +1962,10 @@ document.addEventListener('click',e=>{
  const sync=e.target.closest('[data-city-sync]');if(sync){const id=sync.dataset.citySync;delete app.city.manual[id];renderAll();saveState();$('cityBuildings').querySelector('[data-city-building="'+id+'"]')?.focus({preventScroll:true});}
  const remove=e.target.closest('[data-remove-con]');if(remove){app.city.construction.splice(Number(remove.dataset.removeCon),1);renderAll();saveState();$('addConstruction').focus({preventScroll:true});}
  const filter=e.target.closest('[data-research-filter]');if(filter){researchFilter=filter.dataset.researchFilter;renderResearch();}
- const tech=e.target.closest('[data-tech]');if(tech){activeTech=tech.dataset.tech;const t=CITY_DATA.research.find(t=>t.id===activeTech);$('researchTitle').textContent=t.name;$('researchInfo').textContent='연구 비용 '+money(t.costs);$('currentResearch').textContent=researchClosure(app.city.current).has(activeTech)?'완료 지정 해제':'현재 완료로 지정';$('targetResearch').textContent=app.city.target.includes(activeTech)?'목표 지정 해제':'목표 연구로 지정';$('researchDialog').showModal();}
+ const tech=e.target.closest('[data-tech]');if(tech){activeTech=tech.dataset.tech;const t=CITY_DATA.research.find(t=>t.id===activeTech);$('researchTitle').textContent=t.name;$('researchInfo').textContent='연구 비용 '+money(t.costs);$('currentResearch').textContent=researchClosure(app.city.current).has(activeTech)?'완료 지정 해제':'완료로 지정';$('targetResearch').textContent=app.city.target.includes(activeTech)?'목표 지정 해제':'목표 연구로 지정';$('researchDialog').showModal();}
 });
 for(const [id,key]of [['currentResearch','current'],['targetResearch','target']]){
  $(id).onclick=()=>{
-  const root=getComputedStyle($('researchMobile')).display==='none'?$('researchTree'):$('researchMobile');
   const list=app.city[key];
   if(key==='current'&&researchClosure(list).has(activeTech)){
    app.city.current=list.filter(id=>!researchClosure([id]).has(activeTech));
@@ -1894,7 +1977,6 @@ for(const [id,key]of [['currentResearch','current'],['targetResearch','target']]
   $('researchDialog').close();
   $('researchStatus').hidden=true;
   renderAll();saveState();
-  restoreResearchFocus(activeTech,root);
  };
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type="number"]')){e.preventDefault();e.target.blur();}});
@@ -1933,7 +2015,6 @@ function initializeNavigation(){
  try{last=localStorage.getItem(STORAGE_KEY+'_activeTab');}catch(e){}
  activate(tabs.find(tab=>tab.dataset.tab===last)||tabs[0]);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('termTooltip')?.classList.remove('show');if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('info-tip')){e.preventDefault();e.target.click();}});
 function clearAmountError(el){el.setCustomValidity('');el.removeAttribute('aria-invalid');el.parentElement.querySelector(':scope > .amount-error')?.remove();}
 function showAmountError(el,message){el.setCustomValidity(message);el.setAttribute('aria-invalid','true');let error=el.parentElement.querySelector(':scope > .amount-error');if(!error){error=document.createElement('span');error.className='amount-error';error.setAttribute('role','alert');el.parentElement.append(error);}error.textContent=message;}
 // Validate before the existing numeric commit handlers run. Malformed suffixes
@@ -1960,4 +2041,4 @@ document.addEventListener('focusout',e=>{
 });
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.classList?.contains('amount-input')){e.preventDefault();el.dispatchEvent(new Event('change',{bubbles:true}));if(el.getAttribute('aria-invalid')!=='true')el.blur();}});
 loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();initializeNavigation();
-</script><script src="photo-import.js?v=20261129b" defer></script><script src="update-check.js?v=20261125"></script></body></html>
+</script><script src="photo-import.js?v=20261129d" defer></script><script src="update-check.js?v=20261125"></script></body></html>

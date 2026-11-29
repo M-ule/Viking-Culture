@@ -140,7 +140,13 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 #detailDialog .modalhead { align-items: flex-start; margin-bottom: 12px; }
 #detailDialog .modalhead button { min-width: 44px; min-height: 44px; }
 #detailDialog .modalhead p { margin: 4px 0 0; }
-#detailDialog .modal-tabs { margin-bottom: 12px; }
+#detailDialog .modal-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
 #detailDialog .detail-content { overflow: auto; min-height: 0; padding: 4px; }
 .detail-enabled { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .detail-result {
@@ -415,8 +421,66 @@ h1 { color: var(--blue); margin-bottom: 12px; }
 .territory-meter progress.over-capacity { accent-color: var(--red); }
 .quest-applied[hidden] { display: none; }
 .quest-applied { display: block; text-align: center; color: var(--blue); font-size: 12px; }
-#termHelpDialog { width: min(460px, calc(100% - 24px)); }
-#termHelpText { margin: 12px 0 0; line-height: 1.65; }
+#termHelpDialog, #researchDialog { width: min(460px, calc(100% - 24px)); }
+#termHelpDialog h2, #researchDialog h2, #resetDialog h2 { font-size: 18px; line-height: 1.5; }
+#termHelpDialog .modalhead, #researchDialog .modalhead { gap: 12px; }
+#termHelpText, #researchInfo { margin: 12px 0; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+#termHelpText { margin-bottom: 0; }
+#termHelpDialog button, #researchDialog button, #photoImportDialog button { min-height: 40px; padding-block: 8px; }
+#photoImportDialog .modalhead h2 {
+  padding: 8px;
+  min-width: 0;
+  border-left: 5px solid var(--blue);
+  border-radius: 3px;
+  background: var(--surface-muted);
+  color: var(--blue);
+}
+#photoImportDialog .photo-file small { margin: 10px 0 12px; }
+:is(#photoImportDialog, #termHelpDialog, #researchDialog, #detailDialog, #resetDialog)::backdrop {
+  background: #22324273;
+}
+#resetDialog {
+  width: min(450px, calc(100% - 32px));
+  padding: 22px;
+  border-radius: 12px;
+}
+#resetDialog .modalhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 12px;
+  margin-bottom: 16px;
+}
+#resetDialog .modalhead p { grid-column: 1 / -1; margin: 0 0 8px; line-height: 1.7; }
+#resetDialog .modalhead button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 24px;
+}
+.reset-actions { display: grid; gap: 8px; }
+.reset-actions button { width: 100%; min-height: 46px; }
+body:has(#detailDialog[open], #resetDialog[open]) { overflow: hidden; }
+
+@media (max-width: 720px) {
+  #termHelpDialog, #resetDialog {
+    width: calc(100% - 16px);
+    max-width: 560px;
+    max-height: calc(100dvh - 24px);
+    padding: 14px 12px;
+    border-radius: 12px;
+    overscroll-behavior: contain;
+  }
+  #termHelpDialog .modalhead button, #photoImportDialog #photoImportClose { min-height: 44px; min-width: 52px; flex: none; }
+  #termHelpText { line-height: 1.8; }
+  #resetDialog .modalhead button { width: 44px; height: 44px; }
+  #resetDialog .modalhead p { font-size: 13px; line-height: 1.5; }
+  #researchDialog { padding: 20px; }
+  #researchDialog .bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #researchDialog .bar button { min-height: 48px; }
+  #detailDialog #detailTabs button { min-height: 44px; }
+}
 #conversionCard #tc { min-width: 807px; }
 #conversionCard #tc :is(th,td) { height: 42px; min-height: 0; padding: 6px 8px; }
 #tc tr > :first-child { width: 190px; }
