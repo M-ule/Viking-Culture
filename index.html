@@ -743,6 +743,41 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
   #panel-wonder :is(#tw,#ts) th .info-tip {margin-inline-start:3px;}
 }
 </style>
+<style>
+/* Keep maximum level help next to its label. */
+#goalSummary > .metric:first-child > span,
+#goalSummary > .metric:first-child > span > .term-wrap {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+#goalSummary > .metric:first-child .info-tip {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  width:var(--goal-help-size)!important;
+  height:var(--goal-help-size)!important;
+  min-width:var(--goal-help-size)!important;
+  min-height:var(--goal-help-size)!important;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  vertical-align:middle;
+  font-size:12px!important;
+  line-height:1;
+  --goal-help-size:18px;
+}
+@media(min-width:721px) {
+  #goalSummary {grid-template-columns:minmax(192px,1fr) minmax(0,3fr);}
+}
+@media(max-width:720px) {
+  #goalSummary > .metric:first-child .info-tip {--goal-help-size:22px;}
+}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
@@ -1870,7 +1905,9 @@ renderGoal=function(required=targetRequirements()){
    td(duration(treasureTime(name)),'calc')+'</tr>';
  }).join('')+'</tbody>';
  const {short,unknown}=powerShortfalls(required);
- $('goalSummary').innerHTML=metricBox('최대 도달(생선 기준)','Lv.'+maxReachFishLevel())+
+ const maxLabel='최대 도달(생선 기준)';
+ const maxHelp='<button type="button" class="info-tip" aria-label="'+maxLabel+' 설명" data-tip="'+escAttr(TOOLTIPS[maxLabel])+'">i</button>';
+ $('goalSummary').innerHTML=summaryCard(maxLabel+' '+maxHelp,'Lv.'+maxReachFishLevel())+
   summaryCard('생산력 부족 항목',short.join(' · ')||(unknown.length?'운영 시간 확인':'없음'),'',short.length?'bad':'');
  if(unknown.length){
   const note=document.createElement('small');
