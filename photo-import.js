@@ -28,7 +28,7 @@
     ]
   };
   let ocrWorker = null, busy = false, findings = [];
-  const photoPrompt = "건물 목록과 보유량 사진을 함께 선택할 수 있습니다.";
+  const photoPrompt = "";
 
   function setStatus(message, error=false) {
     const el=$p("photoStatus");

@@ -778,6 +778,37 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
   #goalSummary > .metric:first-child .info-tip {--goal-help-size:22px;}
 }
 </style>
+<style>
+/* Keep the mobile photo entry and narrow-screen controls consistent. */
+#photoImportDialog .photo-files {grid-template-columns:minmax(0,1fr);}
+#photoImportDialog .photo-file label {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+}
+#photoImportDialog #photoFiles {width:100%;max-width:100%;min-height:48px;}
+#photoImportDialog .photo-scan-actions button {min-height:44px;}
+#photoImportDialog #photoStatus:empty {display:none;}
+@media(max-width:400px) {
+  #panel-prod :is(#prodSettings,#productionSettings) :is(.control-field,.production-field,label):has(> :is(#wonder,#wonderName)) {
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+  }
+  #panel-prod :is(#prodSettings,#productionSettings) :is(#wonder,#wonderName) {
+    width:100%!important;
+    max-width:none!important;
+    font-size:16px;
+  }
+}
+@media(max-width:720px) {
+  :is(#panel-city,#panel-plan) :is(.research-filter button,.currency-quests > summary,#resetCityBuildings,#buildingReset,#cityBuildingReset) {min-height:44px;}
+  :is(#panel-city,#panel-plan) .currency-quests > summary {align-content:center;}
+  #photoImportDialog .photo-scan-actions button {flex:1 1 0;min-width:0;}
+}
+@media(max-width:720px) {
+  #panel-city #cityResearchCard details > summary {min-height:44px;align-content:center;}
+}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
@@ -865,11 +896,9 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 </dialog>
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle">
 <div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div>
-<p class="photo-description">바이킹 게임 사진에서 건물·보유량을 읽습니다. 인식값을 확인하고 선택한 항목만 적용하세요. 사진은 외부 서버에 전송하지 않습니다.</p>
-<div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label><small class="photo-description">건물 목록과 보유량 사진을 함께 선택하세요. 겹치는 건물은 한 번만 집계합니다.</small></div></div>
-<div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">건물 목록과 보유량 사진을 함께 선택할 수 있습니다.</span></div>
+<p class="photo-description">건물 목록과 보유량 화면을 한 번에 선택하세요. 분석한 값은 확인 후 적용할 수 있습니다. 보유량은 동맹 문화 생산물 탭과 상단 자원 표시줄이 함께 보이는 화면을 올려 주세요.</p><div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label></div></div><div class="bar photo-scan-actions"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>선택 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite"></span></div>
 <div id="photoReview" class="photo-review"></div>
-<p class="photo-description">사진에 표시된 건물과 보유량을 읽습니다. 보유량은 ‘동맹 문화 생산물’ 탭과 상단 자원 표시줄이 함께 보이는 화면을 올려 주세요.</p>
+
 <p class="photo-description" id="tavernAllocationHelp" hidden>레벨 4 이상 선술집의 총수는 도시 관리에 반영됩니다. 벌꿀 술·건어물별 건물 수는 생산 계산기에서 따로 지정하세요.</p>
 <p id="photoApplyStatus" role="status" class="photo-description" hidden></p>
 <div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div>
@@ -1756,7 +1785,7 @@ Object.assign(TOOLTIPS,{
  '예약 횟수':'건물 1채당 예약할 생산 횟수입니다. 모든 예약에 필요한 원료를 취침 전까지 확보해야 합니다.',
  '총 필요량':'수면 전 소비와 수면 중 생산에 필요한 자원의 합계입니다.',
  '취침 전 확보량':'현재 보유량에 취침 전 생산량을 더하고 취침 전 소비량을 뺀 수량입니다. 수면 중 생산량은 포함하지 않습니다.',
- '생산력 환산표':'Lv6 건물 1채의 생산력을 100으로 봅니다. 주기 생산은 30분, 꿀·생선은 연속 생산을 기준으로 환산합니다. 현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다.',
+ '생산력 환산표':'Lv6 건물 1채의 생산력을 100으로 봅니다. 주기 생산은 30분, 꿀·생선은 연속 생산을 기준으로 환산합니다. —는 해당 레벨에서 사용할 수 없는 생산 방식입니다. 현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다.',
  '현재 생산력':'현재 건물 구성과 운영 시간을 반영한 생산력입니다. 상세 설정을 사용하면 건물별 운영 시간도 반영합니다.',
  '필요 생산력':'보유량을 반영해, 목표 달성에 추가로 필요한 생산력입니다.',
  '생산력 차이':'현재 생산력 − 필요 생산력입니다. 음수이면 생산력이 부족합니다.',
@@ -1943,7 +1972,7 @@ renderConvert=function(){
     const label=paired?shortName(sample[key]):OUTPUT_LABEL[building];
     const levels=[1,2,3,4,5,6].map(lv=>{
      const ratio=paired?conversionProductRatio(building,lv,mode,key):conversionRatio(building,lv,mode);
-     return td(ratio===null?infoIcon('해당 레벨 생산 방식','이 레벨에는 해당 생산 방식이 없습니다.').replace('>i<','>—<'):fmtPower(ratio*100),'calc');
+     return td(ratio===null?'—':fmtPower(ratio*100),'calc');
     }).join('');
     rows.push('<tr>'+td(label)+td(modeLabel(mode))+levels+'</tr>');
    }
@@ -2315,4 +2344,4 @@ document.addEventListener('focusout',e=>{
 });
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.classList?.contains('amount-input')){e.preventDefault();el.dispatchEvent(new Event('change',{bubbles:true}));if(el.getAttribute('aria-invalid')!=='true')el.blur();}});
 loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();initializeNavigation();
-</script><script src="photo-import.js?v=20261129d" defer></script><script src="update-check.js?v=20261125"></script></body></html>
+</script><script src="photo-import.js?v=20261209-mobile" defer></script><script src="update-check.js?v=20261125"></script></body></html>
