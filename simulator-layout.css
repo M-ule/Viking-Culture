@@ -103,11 +103,6 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   min-width: 0;
 }
 .quest-bundle-amounts > span { white-space: nowrap; }
-.goal-quest-settings { margin-bottom: 12px; }
-.goal-quest-settings .quest-reward-note { font-size: 13px; }
-.goal-resource-needs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
-.goal-resource-needs .note { margin: 0; }
-.goal-quest-settings strong { color: var(--blue); }
 
 #conversionCard .sectionbar { justify-content: flex-start; }
 #conversionCard .sectionbar .note { margin: 0; font-size: 14px; }

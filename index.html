@@ -546,14 +546,8 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 <div class="sectionbar"><h2 data-tip-key="불가사의 목표">불가사의 목표</h2>
 <button id="wonderView" type="button" aria-controls="tw ts ta">상세 보기</button></div>
 <div class="bar settings"><label for="curLv">현재 레벨</label><input id="curLv" type="number" min="0" max="50" step="1">
-<label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"><span class="wonder-context" id="wonderContext"><span>불가사의</span><strong id="wonderContextName"></strong><span>보너스</span><strong id="wonderContextLevel"></strong></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div><div class="goal-quest-settings">
-<div class="quest-reward-note" id="goalQuestLabel">퀘스트 보상 · 미수령 보상만 선택</div>
-<div class="quest-rewards" data-quest-group="all" role="group" aria-labelledby="goalQuestLabel"></div>
-<div class="goal-resource-needs" role="status">
-<p class="note" id="goalMeadNeed"></p>
-<p class="note" id="goalHoneyNeed"></p>
-</div>
-</div><div id="goalTable" class="wrap"><table class="result-table" id="tw"><thead></thead><tbody></tbody></table></div></div><div class="card" id="sleepCard"><div class="sectionbar"><h2 data-tip-key="수면 대비 자원 확보">수면 대비 자원 확보</h2></div><div class="area-settings">
+<label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"><span class="wonder-context" id="wonderContext"><span>불가사의</span><strong id="wonderContextName"></strong><span>보너스</span><strong id="wonderContextLevel"></strong></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div>
+<div id="goalTable" class="wrap"><table class="result-table" id="tw"><thead></thead><tbody></tbody></table></div></div><div class="card" id="sleepCard"><div class="sectionbar"><h2 data-tip-key="수면 대비 자원 확보">수면 대비 자원 확보</h2></div><div class="area-settings">
 <div class="area-field"><label for="sleepPrepH" data-tip-key="수면까지 남은 시간(h)">수면까지 남은 시간(h)</label><input id="sleepPrepH" type="number" min="0" step="any" placeholder="기본"></div>
 <div class="area-field sleep-cycle-field"><label for="sleepCycle" data-tip-key="예약 생산 주기">예약 생산 주기</label><select id="sleepCycle"><option value="long">레벨별 최장</option><option value="30분">30분</option><option value="1시간">1시간</option><option value="2시간">2시간</option></select></div>
 <div class="area-field"><label for="sleepCount" data-tip-key="예약 횟수">예약 횟수</label><input id="sleepCount" type="number" min="0" step="1"></div>
@@ -1330,7 +1324,7 @@ targetRequirements=function(){
   const amount=productionNeed[item],ref=benchmarkRate(b,key)*productionWindow(b);
   needEq[item]=amount<=1e-10?0:ref>0?amount/ref:null;
  }
- return {needAmount,needEq,productionNeed,honeyForDried};
+ return {needAmount,needEq};
 };
 sleepCurrentEq=function(building,h){const ref=benchmarkRate(building)*Math.max(0,h);return ref>0?metrics(building,h).out1/ref:0;};
 function maxProductLevel(){for(let lv=50;lv>=app.wonder.cur;lv--)if(TREASURE_NAMES.every(t=>wonderNeedTo(lv,t)<=plannedStock(t)+producedOf(t)+1e-8))return lv;return app.wonder.cur;}
@@ -1574,7 +1568,7 @@ function renderQuestOptions(){
  for(const group of document.querySelectorAll('[data-quest-group]')){
   const category=group.dataset.questGroup;
   group.innerHTML=Object.entries(QUEST_REWARDS)
-   .filter(([,quest])=>category==='all'||quest.group===category)
+   .filter(([,quest])=>quest.group===category)
    .map(([id,quest])=>{
     const summary=Object.entries(quest.items).map(([name,amount])=>shortName(name)+' +'+fmtQty(amount));
     const amounts=summary.map((text,index)=>'<span>'+text+(index<summary.length-1?' ·':'')+'</span>').join('');
@@ -1624,9 +1618,6 @@ function powerShortfalls(required){
  return {short,unknown};
 }
 renderGoal=function(required=targetRequirements()){
- $('goalMeadNeed').innerHTML='목표까지 추가 생산할 벌꿀 술 <strong>'+amountHtml(required.productionNeed['벌꿀 술'])+'</strong>';
- const driedTip=required.honeyForDried>0?infoIcon('꿀 필요량','건어물 추가 생산에도 꿀 '+fmtQty(required.honeyForDried)+'이 필요합니다. 전체 필요량에서 현재 꿀 보유량을 차감해 표시합니다.'):'';
- $('goalHoneyNeed').innerHTML='목표까지 추가 생산할 꿀 <strong>'+amountHtml(required.productionNeed['벌집'])+'</strong>'+driedTip;
  const labels=['상품',{label:'잔여/부족',tip:'현재 보유량 + 선택한 퀘스트 보상 + 예상 생산량 − 구간 필요량입니다. 양수는 남는 양, 음수는 부족한 양입니다.'},'구간 필요량',
   {label:'현재 보유량',tip:'입력한 보유량에 선택한 퀘스트 보상을 더한 값입니다.'},'예상 생산량',
   {label:'예상 보유량',tip:'보상 포함 보유량에 예상 생산량을 더한 값입니다.'},'소요 시간'];
