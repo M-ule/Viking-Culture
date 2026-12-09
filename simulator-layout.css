@@ -62,31 +62,9 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   max-width: 100%;
   font-size: 13px;
 }
-.detail-summary, .quest-reward-note { color: #506674; line-height: 1.5; }
-.quest-reward-note { word-break: keep-all; }
-.detail-summary.applied, .quest-reward-note a { color: var(--blue); font-weight: 700; }
-.quest-reward-note a { font-size: 16px; font-weight: 800; }
-.quest-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  min-width: 0;
-  max-width: 100%;
-}
-.quest-bundle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
-  cursor: pointer;
-}
-.quest-bundle input, .detail-enabled input {
+.detail-summary { color: #506674; line-height: 1.5; }
+.detail-summary.applied { color: var(--blue); font-weight: 700; }
+.detail-enabled input {
   flex: none;
   width: 18px;
   height: 18px;
@@ -95,14 +73,6 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   margin: 0;
   accent-color: var(--blue);
 }
-.quest-bundle-amounts {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 3px;
-  min-width: 0;
-}
-.quest-bundle-amounts > span { white-space: nowrap; }
 
 #conversionCard .sectionbar { justify-content: flex-start; }
 #conversionCard .sectionbar .note { margin: 0; font-size: 14px; }
@@ -180,8 +150,6 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   #bonusSummary, #goalSummary { grid-template-columns: minmax(0, 1fr); }
   .production-section-title { flex-direction: column; align-items: flex-start; }
   .production-title-meta { font-size: 12px; }
-  .quest-bundle { align-items: flex-start; min-height: 36px; }
-  .quest-bundle input { margin-top: 2px; }
   #tc tr > :first-child { width: 102px; }
   #tc tr > :nth-child(2) { width: 115px; }
   #detailDialog { width: calc(100% - 16px); padding: 14px; }
@@ -414,8 +382,6 @@ h1 { color: var(--blue); margin-bottom: 12px; }
   accent-color: var(--blue);
 }
 .territory-meter progress.over-capacity { accent-color: var(--red); }
-.quest-applied[hidden] { display: none; }
-.quest-applied { display: block; text-align: center; color: var(--blue); font-size: 12px; }
 #termHelpDialog, #researchDialog { width: min(460px, calc(100% - 24px)); }
 #termHelpDialog h2, #researchDialog h2, #resetDialog h2 { font-size: 18px; line-height: 1.5; }
 #termHelpDialog .modalhead, #researchDialog .modalhead { gap: 12px; }
@@ -784,7 +750,6 @@ body:has(#detailDialog[open], #resetDialog[open]) { overflow: hidden; }
   #cityBuildings th:nth-child(3), #cityBuildings th:nth-child(4) { width: 16%; }
 }
 @media (min-width: 721px) and (max-width: 1000px) {
-  #productionSections .quest-reward-note, #productionSections .quest-rewards { flex-basis: 100%; }
 }
 @media (min-width: 721px) and (max-width: 850px) {
   #sleepCard .area-field:last-child, #dirhamCard .area-field:last-child { flex-basis: 100%; }
@@ -799,7 +764,6 @@ body:has(#detailDialog[open], #resetDialog[open]) { overflow: hidden; }
   #productionSections .detail-open { min-width: 84px; padding-inline: 10px; }
   #productionSections .production-section-title { gap: 4px; }
   #productionSections .production-title-meta { margin-left: 12px; }
-  #productionSections .quest-rewards { flex-basis: 100%; }
   #panel-prod .prodtable :is(.number-step,select,.raw-stock) {
     height: 48px;
     min-height: 48px;
