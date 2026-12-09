@@ -664,6 +664,85 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
   #panel-prod [data-prod-card] :is(.detail-open,.detail-open-btn,.section-actions > button,#resourceDetailOpen,#productDetailOpen) {min-width:76px;font-size:12px;}
 }
 </style>
+<style>
+/* Match the China wonder controls across the civilization simulators. */
+#panel-wonder [data-wonder-levels] {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px 24px;
+  margin-bottom:16px;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field label {
+  width:auto;
+  margin:0;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.5;
+  white-space:nowrap;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) {
+  width:120px;
+  min-height:40px;
+  height:40px;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) input {
+  width:0;
+  flex:1 1 0;
+  min-width:0;
+  min-height:0;
+  height:100%;
+}
+#panel-wonder .wonder-level-field :is(.number-arrows,.step-controls) {
+  width:28px;
+  flex-basis:28px;
+}
+#panel-wonder [data-wonder-levels] #wonderContext {min-height:46px;padding:10px 14px;gap:16px;}
+#panel-wonder #wonderView {min-height:40px;height:40px;padding:8px 12px;font-size:16px;line-height:1.35;}
+@media(max-width:720px){
+  #panel-wonder [data-wonder-levels] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin-bottom:14px;
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(104px,42%);
+    gap:8px;
+    width:100%;
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field label {font-size:14px;}
+  #panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) {
+    width:100%;
+    max-width:none;
+    height:48px;
+    min-height:48px;
+  }
+  #panel-wonder .wonder-level-field :is(.number-arrows,.step-controls) {
+    width:38px;
+    flex-basis:38px;
+  }
+  #panel-wonder [data-wonder-levels] #wonderContext {grid-column:1/-1;min-height:42px;gap:12px;}
+  #panel-wonder #wonderView {height:44px;min-height:44px;padding:8px;font-size:14px;}
+}
+@media(max-width:359px){
+  #panel-wonder [data-wonder-levels] .wonder-level-field {
+    grid-template-columns:minmax(0,1fr) minmax(92px,40%);
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field label {font-size:13px;}
+}
+@media(min-width:721px) and (max-width:1000px){
+  #panel-wonder :is(#tw,#ts) th .term-wrap {display:inline;}
+  #panel-wonder :is(#tw,#ts) th .info-tip {margin-inline-start:3px;}
+}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
@@ -698,13 +777,13 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 <section id="panel-wonder" class="panel"><nav class="mobile-section-nav" aria-label="불가사의 목표 섹션 바로가기"><a href="#goalCard">목표 현황</a><a href="#sleepCard">수면</a><a href="#powerCard">생산력</a><a href="#conversionCard">환산표</a></nav><section class="card" id="wonderSettings">
 <div class="sectionbar"><h2 data-tip-key="불가사의 목표">불가사의 목표</h2>
 <button id="wonderView" type="button" aria-controls="tw ts ta">상세 보기</button></div>
-<div class="bar settings"><label for="curLv">현재 레벨</label><input id="curLv" type="number" min="0" max="50" step="1">
-<label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"><span class="wonder-context" id="wonderContext"><span>불가사의</span><strong id="wonderContextName"></strong><span>보너스</span><strong id="wonderContextLevel"></strong></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div>
+<div class="bar settings" data-wonder-levels><div class="wonder-level-field"><label for="curLv">현재 레벨</label><input id="curLv" type="number" min="0" max="50" step="1"></div>
+<div class="wonder-level-field"><label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"></div><span class="wonder-context" id="wonderContext"><span>불가사의</span><strong id="wonderContextName"></strong><span>보너스</span><strong id="wonderContextLevel"></strong></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div>
 <div id="goalTable" class="wrap"><table class="result-table" id="tw"><thead></thead><tbody></tbody></table></div></div><div class="card" id="sleepCard"><div class="sectionbar"><h2 data-tip-key="수면 대비 자원 확보">수면 대비 자원 확보</h2></div><div class="area-settings">
 <div class="area-field"><label for="sleepPrepH" data-tip-key="수면까지 남은 시간(h)">수면까지 남은 시간(h)</label><input id="sleepPrepH" type="number" min="0" step="any" placeholder="기본"></div>
 <div class="area-field sleep-cycle-field"><label for="sleepCycle" data-tip-key="예약 생산 주기">예약 생산 주기</label><select id="sleepCycle"><option value="long">레벨별 최장</option><option value="30분">30분</option><option value="1시간">1시간</option><option value="2시간">2시간</option></select></div>
 <div class="area-field"><label for="sleepCount" data-tip-key="예약 횟수">예약 횟수</label><input id="sleepCount" type="number" min="0" step="1"></div>
-</div><div id="sleepTable" class="wrap"><table class="result-table" id="ts"><thead></thead><tbody></tbody></table></div></div><div class="card" id="powerCard"><div class="sectionbar"><h2 data-tip-key="목표 레벨 생산력 비교">목표 레벨 생산력 비교</h2></div><div id="powerTable" class="wrap"><table class="result-table" id="ta"><thead></thead><tbody></tbody></table></div></div><div class="card" id="conversionCard"><div class="sectionbar"><h2 data-tip-key="생산력 환산표">생산력 환산표</h2><p class="note conversion-mode-note">현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다.</p></div><div id="convert" class="wrap" tabindex="0" role="region" aria-label="레벨별 생산력 환산표"><table class="result-table" id="tc"><thead></thead><tbody></tbody></table></div></div></section>
+</div><div id="sleepTable" class="wrap"><table class="result-table" id="ts"><thead></thead><tbody></tbody></table></div></div><div class="card" id="powerCard"><div class="sectionbar"><h2 data-tip-key="목표 레벨 생산력 비교">목표 레벨 생산력 비교</h2></div><div id="powerTable" class="wrap"><table class="result-table" id="ta"><thead></thead><tbody></tbody></table></div></div><div class="card" id="conversionCard"><div class="sectionbar"><h2 data-tip-key="생산력 환산표">생산력 환산표</h2></div><div id="convert" class="wrap" tabindex="0" role="region" aria-label="레벨별 생산력 환산표"><table class="result-table" id="tc"><thead></thead><tbody></tbody></table></div></div></section>
 <section class="panel" id="panel-city"><nav class="mobile-section-nav" aria-label="도시 관리 섹션 바로가기"><a href="#cityOverviewCard">도시 현황</a><a href="#cityCompositionCard">주택·건물</a><a href="#dirhamCard">페니</a><a href="#constructionCard">건설 비용</a><a href="#cityResearchCard">연구</a></nav><div class="card" id="cityOverviewCard"><div class="sectionbar"><h2 data-tip-key="도시 현황">도시 현황</h2></div><div class="summary city-summary" id="citySummary"></div><details class="city-breakdown"><summary>일꾼·선원 계산 내역</summary><div class="inline-status" id="workerStatus"></div></details><div class="city-territory" id="cityTerritory"><div class="sectionbar"><h3 data-tip-key="영토 현황">영토 현황</h3></div><div class="area-settings territory-controls">
 <div class="area-field"><label for="landPlots" data-tip-key="육지 영토(칸)">육지 영토(칸)</label><input id="landPlots" min="0" placeholder="직접 입력" step="1" type="number"></div>
 <div class="area-field"><label for="seaPlots" data-tip-key="해안 영토(칸)">해안 영토(칸)</label><input id="seaPlots" min="0" placeholder="직접 입력" step="1" type="number"></div>
@@ -1642,7 +1721,7 @@ Object.assign(TOOLTIPS,{
  '예약 횟수':'건물 1채당 예약할 생산 횟수입니다. 모든 예약에 필요한 원료를 취침 전까지 확보해야 합니다.',
  '총 필요량':'수면 전 소비와 수면 중 생산에 필요한 자원의 합계입니다.',
  '취침 전 확보량':'현재 보유량에 취침 전 생산량을 더하고 취침 전 소비량을 뺀 수량입니다. 수면 중 생산량은 포함하지 않습니다.',
- '생산력 환산표':'Lv6 건물 1채의 생산력을 100으로 봅니다. 주기 생산은 30분, 꿀·생선은 연속 생산을 기준으로 환산합니다.',
+ '생산력 환산표':'Lv6 건물 1채의 생산력을 100으로 봅니다. 주기 생산은 30분, 꿀·생선은 연속 생산을 기준으로 환산합니다. 현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다.',
  '현재 생산력':'현재 건물 구성과 운영 시간을 반영한 생산력입니다. 상세 설정을 사용하면 건물별 운영 시간도 반영합니다.',
  '필요 생산력':'보유량을 반영해, 목표 달성에 추가로 필요한 생산력입니다.',
  '생산력 차이':'현재 생산력 − 필요 생산력입니다. 음수이면 생산력이 부족합니다.',
