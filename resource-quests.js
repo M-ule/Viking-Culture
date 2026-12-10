@@ -12,6 +12,51 @@ const RESOURCE_QUEST_GROUPS = [
 const RESOURCE_QUEST_LABELS = {};
 const RESOURCE_QUEST_CURRENCY = "페니";
 
+// Completion requirements paraphrased from https://heroesofhistory.wiki/allied-cultures#quests
+const QUEST_CONDITIONS = {
+  "raw-3-complete": "전체 5단계 완료. 마지막 단계는 도자기 보물 3개와 황금 보물 2개 수집.",
+  "raw-4-1": "‘야를의 영지’ 연구 완료 및 영토 4칸 확보.",
+  "raw-4-2": "Lv.2 일꾼 주택 6개 또는 Lv.2 호화 주택 2개 보유.",
+  "raw-4-3": "‘노예와 자유민’ 연구 완료 및 영토 5칸 확보.",
+  "raw-4-4": "Lv.2 선원 주택 2개 또는 Lv.2 호화 주택 2개 보유.",
+  "raw-4-5": "페니 30개 수집.",
+  "raw-4-complete": "전체 5단계 완료. 마지막 단계는 페니 30개 수집.",
+  "eternalIceMead": "‘빙하 숙련’ 연구 완료 및 빙하 2단계 중 1단계 완료.",
+  "eternalIce": "‘빙하 숙련’ 연구 완료 및 빙하 2단계 중 1단계 완료.",
+  "raw-6-1": "바이킹 기술 11개 연구 완료 및 Lv.2 건물 8개 보유.",
+  "raw-6-2": "수상 영토 3칸 확보.",
+  "raw-6-3": "Lv.2 어업 부두 2개 또는 Lv.2 호화 어업 부두 2개 보유.",
+  "raw-6-4": "바이킹 기술 15개 연구 완료.",
+  "raw-6-5": "Lv.2 선술집 2개 및 Lv.3 벌집 3개 보유.",
+  "raw-6-6": "바이킹 기술 17개 연구 완료 및 Lv.3 건물 12개 보유.",
+  "raw-6-complete": "전체 6단계 완료. 마지막 단계는 바이킹 기술 17개 연구 완료 및 Lv.3 건물 12개 보유.",
+  "raw-7-1": "Lv.4 선술집 2개 및 Lv.4 선원 항구 1개 보유.",
+  "raw-7-2": "영토 12칸 확보 및 Lv.4 건물 20개 보유.",
+  "raw-7-3": "바이킹 기술 25개 연구 완료.",
+  "raw-7-4": "Lv.4 벌집 4개 보유.",
+  "raw-7-5": "바이킹 기술 30개 연구 완료 및 Lv.5 건물 25개 보유.",
+  "raw-7-6": "바이킹 기술 35개 연구 완료 및 Lv.6 건물 20개 보유.",
+  "raw-7-7": "바이킹 기술 39개 연구 완료 및 Lv.6 건물 30개 보유.",
+  "finalStretch": "전체 7단계 완료. 마지막 단계는 바이킹 기술 39개 연구 완료 및 Lv.6 건물 30개 보유.",
+  "raw-10-3": "선택한 불가사의 Lv.5 달성.",
+  "raw-10-4": "선택한 불가사의 Lv.10 달성.",
+  "raw-11-1": "선택한 불가사의 Lv.15 달성.",
+  "raw-11-2": "선택한 불가사의 Lv.20 달성.",
+  "raw-11-4": "선택한 불가사의 Lv.25 달성.",
+  "raw-112-1": "선택한 불가사의 Lv.30 달성.",
+};
+
+function questRewardOption(id, title, amounts, checkboxMarkup) {
+  const condition = QUEST_CONDITIONS[id];
+  const escape = value => value.replace(/[&"<>]/g, char => ({'&':'&amp;', '"':'&quot;', '<':'&lt;', '>':'&gt;'}[char]));
+  const help = condition
+    ? '<button type="button" class="info-tip" aria-label="' + escape(title + ' 완료 조건') +
+      '" data-tip="' + escape(condition) + '">i</button>'
+    : '';
+  return '<div class="quest-reward-option"><label>' + checkboxMarkup + '<span><strong>' +
+    escape(title) + '</strong><small>' + escape(amounts) + '</small></span></label>' + help + '</div>';
+}
+
 const RESOURCE_QUEST_ITEMS = Object.fromEntries(
   RESOURCE_QUEST_GROUPS.flatMap(([, entries]) => entries.map(([id, , items]) => [id, items]))
 );
@@ -51,8 +96,8 @@ function renderResourceQuests(selected, available = true, sharedRewards = []) {
     const options = panel.querySelector('.quest-reward-options');
     if (!options.hasChildNodes()) {
       options.innerHTML = rows.map(([id, title, amounts]) =>
-        '<label><input type="checkbox" data-resource-quest="' + id + '">' +
-        '<span><strong>' + title + '</strong><small>' + formatResourceQuestItems(amounts) + '</small></span></label>'
+        questRewardOption(id, title, formatResourceQuestItems(amounts),
+          '<input type="checkbox" data-resource-quest="' + id + '">')
       ).join('');
     }
     const selections = new Map(rows.map(([id, , , checked]) => [id, checked]));
