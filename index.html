@@ -490,7 +490,7 @@ main{padding:14px 8px;max-width:100%;overflow-x:clip}h1{font-size:21px}.card{pad
 .quest-rewards{display:flex;align-items:center;gap:8px;margin:8px 0 12px}
 .quest-rewards[hidden]{display:none}
 .quest-rewards>.quest-reward-options{display:grid;grid-template-columns:repeat(auto-fill,min(100%,15rem));justify-content:start;gap:6px;flex:1;min-width:0}
-.quest-reward-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px;min-width:0;min-height:44px;padding-inline-end:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fffdf7);}
+.quest-reward-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px;min-width:0;min-height:44px;padding-inline-end:10px;border:1px solid var(--line);border-radius:6px;background:#fff;}
 .quest-reward-option>label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 4px 6px 10px;cursor:pointer}
 .quest-reward-option>button.info-tip{margin:0 0 0 2px}
 .quest-reward-option>label>input[type="checkbox"]{inline-size:18px;block-size:18px;min-inline-size:18px;min-height:18px!important;max-height:18px;margin:0;accent-color:var(--primary,var(--blue))}
@@ -984,11 +984,32 @@ main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3p
  #photoImportDialog .photo-readings{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style>
+#panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+  box-sizing:border-box;
+  height:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:14px;
+  line-height:1.35;
+}
+@media(max-width:720px) {
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+    grid-area:2/1;
+    width:100%;
+    min-width:0;
+    padding:7px;
+    font-size:13px;
+    white-space:normal;
+  }
+}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
-<button id="manualSave" data-setting-action="save" type="button">기준값 저장</button>
-<button id="restore" data-setting-action="restore" type="button" disabled>기준값 불러오기</button>
+<button id="manualSave" data-setting-action="save" type="button">생산 입력값 저장</button>
+<button id="restore" data-setting-action="restore" type="button" disabled>저장값 불러오기</button>
 <button id="resetBtn" data-setting-action="reset" class="danger" type="button">초기화</button>
 <button id="prodView" data-setting-action="view" type="button" aria-controls="t1 t3 t2">상세 보기</button>
 </div></div>
@@ -2388,8 +2409,8 @@ function syncSavedProduction(){
  try{$('restore').disabled=!localStorage.getItem(STORAGE_KEY+'_manual');}
  catch{$('restore').disabled=true;}
 }
-$('manualSave').onclick=()=>{try{localStorage.setItem(STORAGE_KEY+'_manual',JSON.stringify(productionSnapshot()));syncSavedProduction();$('resetStatus').textContent='기준값 저장 완료';}catch(e){$('resetStatus').textContent='저장할 수 없습니다';}};
-$('resetBtn').onclick=()=>$('resetDialog').showModal();$('restore').onclick=()=>{try{const raw=localStorage.getItem(STORAGE_KEY+'_manual');if(!raw){$('resetStatus').textContent='저장한 입력값이 없습니다';return;}applyProductionInputs(normalizeLoaded(JSON.parse(raw)));renderAll();saveState();$('resetStatus').textContent='기준값 불러오기 완료';}catch(e){$('resetStatus').textContent='저장값을 불러올 수 없습니다';}};$('factory').onclick=()=>{resetState();$('resetDialog').close();};
+$('manualSave').onclick=()=>{try{localStorage.setItem(STORAGE_KEY+'_manual',JSON.stringify(productionSnapshot()));syncSavedProduction();$('resetStatus').textContent='생산 입력값 저장 완료';}catch(e){$('resetStatus').textContent='저장할 수 없습니다';}};
+$('resetBtn').onclick=()=>$('resetDialog').showModal();$('restore').onclick=()=>{try{const raw=localStorage.getItem(STORAGE_KEY+'_manual');if(!raw){$('resetStatus').textContent='저장한 생산 입력값이 없습니다';return;}applyProductionInputs(normalizeLoaded(JSON.parse(raw)));renderAll();saveState();$('resetStatus').textContent='저장값 불러오기 완료';}catch(e){$('resetStatus').textContent='저장값을 불러올 수 없습니다';}};$('factory').onclick=()=>{resetState();$('resetDialog').close();};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 for(const id of ['resetDialog','detailDialog']){
  const dialog=$(id);
