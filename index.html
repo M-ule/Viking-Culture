@@ -1102,6 +1102,70 @@ body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value):focus-visible 
   }
 }
 </style>
+<style id="shared-simulator-type">
+:root {
+  --type-page:25px;
+  --type-section:18px;
+  --type-subheading:16px;
+  --type-text:15px;
+  --type-navigation:16px;
+  --type-control:14px;
+  --type-field:16px;
+  --type-cell:15px;
+  --type-summary-label:14px;
+  --type-summary-value:20px;
+  --type-note:13px;
+  --type-caption:12px;
+}
+@media(max-width:720px) {
+  :root {
+    --type-page:22px;
+    --type-section:18px;
+    --type-subheading:15px;
+    --type-text:14px;
+    --type-navigation:14px;
+    --type-control:13px;
+    --type-cell:14px;
+    --type-summary-label:13px;
+    --type-summary-value:18px;
+  }
+}
+body main, body dialog {font-size:var(--type-text)!important;}
+body main > h1 {font-size:var(--type-page)!important;}
+body main .panel h2, body dialog h2 {font-size:var(--type-section)!important;}
+body main .panel h3, body dialog h3 {font-size:var(--type-subheading)!important;}
+body main > .tabs > .tab {font-size:var(--type-navigation)!important;}
+body main .mobile-section-nav a, body main .legend {font-size:var(--type-control)!important;}
+body :is(main,dialog) button:not(.info-tip,.step-btn,.ui-standard-step-btn,.happiness-toggle,.tab,.detail-close):not(:is(.number-arrows,.step-controls,.ui-standard-step-controls)>button),
+body :is(main,dialog) .control-field label,
+body :is(main,dialog) .production-field-label,
+body main [data-wonder-levels] .wonder-level-field > label,
+body :is(main,dialog) .quest-reward-option strong {font-size:var(--type-control)!important;}
+body :is(main,dialog) :is(.number-arrows,.step-controls,.ui-standard-step-controls)>button {font-size:11px!important;}
+body :is(main,dialog) :is(input:not([type=checkbox],[type=radio],[type=file]),select) {font-size:var(--type-field)!important;}
+body main .panel :is(#t1,#t2,#t3,#tResource,#tProduct,.prodtable,table) :is(th,td) {
+  font-size:var(--type-cell)!important;
+}
+body main .panel :is(.mobilelabel,.area-mobile-label,.construction-mobile-label),
+body main .panel .responsive-table tbody td:not(:first-child)::before {font-size:var(--type-caption)!important;}
+body main :is(#goalSummary,#bonusSummary,#citySummary,#cityBudgetSummary,.summary,.city-summary) .metric>span:not(.info-tip) {
+  font-size:var(--type-summary-label)!important;
+  line-height:1.5;
+}
+body main :is(#goalSummary,#bonusSummary,#citySummary,#cityBudgetSummary,.summary,.city-summary) .metric>:is(strong,b),
+body main :is(#goalSummary,#bonusSummary,#citySummary,#cityBudgetSummary,.summary,.city-summary) .metric :is(.metric-name,.metric-part,.metric-part>b) {
+  font-size:var(--type-summary-value)!important;
+  line-height:1.4;
+}
+body main :is(#goalSummary,#bonusSummary,#citySummary,#cityBudgetSummary,.summary,.city-summary) .metric .metric-part>span {
+  font-size:var(--type-summary-label)!important;
+}
+body main :is(#goalSummary,#bonusSummary,#citySummary,#cityBudgetSummary,.summary,.city-summary) .metric :is(.metric-support,.support,small),
+body :is(main,dialog) :is(.note,.muted,.detail-summary,.detail-help,.detail-result,.photo-description,.currency-quest-help,.reset-status),
+body :is(main,dialog) .quest-reward-option small,
+body main footer {font-size:var(--type-note)!important;}
+body dialog :is(.term-help-head,.modalhead,.detail-head)+p {font-size:var(--type-text)!important;}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
