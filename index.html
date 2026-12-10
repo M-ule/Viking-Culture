@@ -1005,6 +1005,103 @@ main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3p
   }
 }
 </style>
+<style id="shared-context-and-help">
+#panel-wonder #wonderContext.wonder-context {
+  display:inline-flex;
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  width:auto;
+  max-width:100%;
+  min-height:46px;
+  padding:10px 14px;
+  border:1px solid #cdbb91;
+  border-radius:5px;
+  background:#faf5e8;
+  color:#6b552f;
+  vertical-align:middle;
+}
+#panel-wonder #wonderContext > .wonder-context-pair {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  min-width:0;
+  gap:2px 16px;
+  white-space:normal;
+  font-size:13px;
+  font-weight:600;
+  color:#75674d;
+}
+#panel-wonder #wonderContext .wonder-context-pair > strong {
+  color:#6b552f;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value),
+#goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value) {
+  --shared-info-size:17px;
+  display:inline-flex;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  vertical-align:middle;
+  width:var(--shared-info-size)!important;
+  min-width:var(--shared-info-size)!important;
+  max-width:var(--shared-info-size)!important;
+  height:var(--shared-info-size)!important;
+  min-height:var(--shared-info-size)!important;
+  max-height:var(--shared-info-size)!important;
+  flex:0 0 var(--shared-info-size)!important;
+  padding:0!important;
+  border:1px solid #9fb0ba!important;
+  border-radius:50%;
+  background:#f7fafc!important;
+  color:#17324f!important;
+  font-family:Arial,'Malgun Gothic',sans-serif;
+  font-size:11px!important;
+  font-weight:800;
+  line-height:1;
+  text-align:center;
+  text-decoration:none;
+  box-shadow:none;
+  cursor:help;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value):is(:hover,:focus),
+#goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value):is(:hover,:focus) {
+  border-color:#17324f!important;
+  background:#17324f!important;
+  color:#fff!important;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value):focus-visible {
+  outline:2px solid #9fb0ba;
+  outline-offset:2px;
+}
+@media(max-width:720px) {
+  #panel-wonder #wonderContext.wonder-context {
+    width:100%;
+    min-height:42px;
+    justify-content:center;
+    gap:6px 12px;
+  }
+  #panel-wonder #wonderContext > .wonder-context-pair {gap:2px 8px;}
+  body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value),
+  #goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value) {
+    --shared-info-size:22px;
+    font-size:12px!important;
+    cursor:pointer;
+  }
+  body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value)::after {
+    content:"";
+    position:absolute;
+    inset:-5px;
+  }
+}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
@@ -1040,7 +1137,7 @@ main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3p
 <div class="sectionbar"><h2 data-tip-key="불가사의 목표">불가사의 목표</h2>
 <button id="wonderView" type="button" aria-controls="tw ts ta">상세 보기</button></div>
 <div class="bar settings" data-wonder-levels><div class="wonder-level-field"><label for="curLv">현재 레벨</label><input id="curLv" type="number" min="0" max="50" step="1"></div>
-<div class="wonder-level-field"><label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"></div><span class="wonder-context" id="wonderContext"><span>불가사의</span><strong id="wonderContextName"></strong><span>보너스</span><strong id="wonderContextLevel"></strong></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div>
+<div class="wonder-level-field"><label for="tgtLv">목표 레벨</label><input id="tgtLv" type="number" min="0" max="50" step="1"></div><span class="wonder-context" id="wonderContext"><span class="wonder-context-pair"><span>불가사의</span><strong id="wonderContextName"></strong></span><span class="wonder-context-pair"><span>보너스</span><strong id="wonderContextLevel"></strong></span></span></div><div id="goalSummary" class="summary" role="status"></div></section><div class="card" id="goalCard"><div class="sectionbar"><h2 data-tip-key="목표 달성 현황">목표 달성 현황</h2></div>
 <div id="goalTable" class="wrap"><table class="result-table" id="tw"><thead></thead><tbody></tbody></table></div></div><div class="card" id="sleepCard"><div class="sectionbar"><h2 data-tip-key="수면 대비 자원 확보">수면 대비 자원 확보</h2></div><div class="area-settings">
 <div class="area-field"><label for="sleepPrepH" data-tip-key="수면까지 남은 시간(h)">수면까지 남은 시간(h)</label><input id="sleepPrepH" type="number" min="0" step="any" placeholder="기본"></div>
 <div class="area-field sleep-cycle-field"><label for="sleepCycle" data-tip-key="예약 생산 주기">예약 생산 주기</label><select id="sleepCycle"><option value="long">레벨별 최장</option><option value="30분">30분</option><option value="1시간">1시간</option><option value="2시간">2시간</option></select></div>
