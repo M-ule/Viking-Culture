@@ -879,6 +879,35 @@ body main .panel .summary .metric strong{font-size:20px;line-height:1.5;font-wei
  body main .panel .ui-standard-step-controls{width:32px;flex-basis:32px}
 }
 </style>
+<style id="china-ui-followup-20261210">
+/* China-style group separators and single-layer level steppers. */
+:root{--ui-group-divider:#7897b0}
+main .panel table tr.ui-group-divider > :is(td,th){border-top:3px solid var(--ui-group-divider)!important}
+@media(max-width:720px){
+ main .panel table tr.ui-group-divider{border-top:3px solid var(--ui-group-divider)!important}
+ main .panel table tr.ui-group-divider > :is(td,th){border-top-width:1px!important}
+ main .panel table tr.ui-group-divider > :first-child{border-top:3px solid var(--ui-group-divider)!important}
+}
+body main .panel :is(.wonder-level-field,label:has(> .number-step > #curLv),label:has(> .number-step > #tgtLv)) > :is(.number-step,.step-wrap){
+ display:flex!important;align-items:stretch!important;box-sizing:border-box;width:120px!important;max-width:120px!important;min-width:0!important;flex:0 0 120px!important;height:40px!important;min-height:40px!important;overflow:hidden;
+}
+body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > input{
+ width:0!important;min-width:0!important;max-width:none!important;flex:1 1 0%!important;height:100%!important;min-height:0!important;margin:0!important;box-sizing:border-box;
+}
+body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.number-arrows,.step-controls,.ui-standard-step-controls){
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;width:28px!important;min-width:28px!important;flex:0 0 28px!important;height:100%!important;box-sizing:border-box;
+}
+body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.number-arrows,.step-controls,.ui-standard-step-controls) > button{
+ display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0%!important;width:100%!important;height:auto!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden;
+}
+@media(max-width:720px){
+ body main .panel :is(.wonder-level-field,label:has(> .number-step > #curLv),label:has(> .number-step > #tgtLv)) > :is(.number-step,.step-wrap){height:44px!important;min-height:44px!important}
+ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.number-arrows,.step-controls,.ui-standard-step-controls){width:38px!important;min-width:38px!important;flex-basis:38px!important}
+}
+main .panel table :is(td,th){border-color:#9fb0ba!important}
+main .panel table :is(td.bad,td.ok,td.remain-ok,td.remain-bad,td:has(> .bad),td:has(> .ok)){border-color:#9fb0ba!important;box-shadow:none!important}
+main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3px solid var(--ui-group-divider)!important}
+</style>
 </head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
@@ -2425,7 +2454,7 @@ loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();ini
   }
   ['curLv','tgtLv'].forEach(function(id){
    var input=document.getElementById(id);
-   if(!input || input.closest('.step-wrap'))return;
+   if(!input || input.closest('.step-wrap,.number-step'))return;
    var label=document.querySelector('label[for="'+id+'"]');
    var parent=input.parentNode;
    if(parent && parent.matches && parent.matches('label')){
@@ -2473,6 +2502,38 @@ loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();ini
  });
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyChinaMeasurements,{once:true});
  else applyChinaMeasurements();
+})();
+</script>
+<script id="china-ui-group-dividers-20261210">
+(function(){
+ 'use strict';
+ const groups=[["꿀","생선"],["벌꿀 술","벌꿀술","건어물"],["도자기","황금","향신료","보석","도자기 보물","황금 보물","향신료 보물","보석 보물"]];
+ const normalized=x=>String(x).replace(/\s+/g,'').trim();
+ const stages=new Map(groups.flatMap((group,index)=>group.map(name=>[normalized(name),index])));
+ const scope=':is(#tSleep,#tPower,#tConvert,#ts,#ta,#tc,#tw,#tGoal,#goalTable,#sleepTable,#powerTable,#convert)';
+ function mark(){
+  document.querySelectorAll(scope).forEach(root=>{
+   const tables=root.matches('table')?[root]:Array.from(root.querySelectorAll('table'));
+   for(const table of tables)for(const body of table.tBodies){
+    let last=null;
+    for(const row of body.rows){
+     if(row.classList.contains('conversion-continuation'))continue;
+     const cell=row.cells[0];if(!cell)continue;
+     const label=normalized(cell.textContent);
+     const stage=stages.get(label);
+     if(stage===undefined)continue;
+     row.classList.toggle('ui-group-divider',last!==null&&last!==stage);
+     last=stage;
+    }
+   }
+  });
+ }
+ function init(){
+  mark();
+  const root=document.querySelector('#panel-wonder,#wonder');
+  if(root)new MutationObserver(mark).observe(root,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 </body></html>
