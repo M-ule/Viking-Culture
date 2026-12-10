@@ -908,7 +908,19 @@ main .panel table :is(td,th){border-color:#9fb0ba!important}
 main .panel table :is(td.bad,td.ok,td.remain-ok,td.remain-bad,td:has(> .bad),td:has(> .ok)){border-color:#9fb0ba!important;box-shadow:none!important}
 main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3px solid var(--ui-group-divider)!important}
 </style>
-</head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
+<style id="egypt-photo-ui-20261210">
+#photoImportDialog{width:min(810px,96vw);max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding:20px}
+#photoImportDialog .photo-review-actions{display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}
+#photoImportDialog .photo-review-actions[hidden]{display:none!important}
+#photoReview #photoSelectAll,#photoReview #photoDeselectAll,#photoReview #photoSkipUncertain,#photoReview>.photo-review-actions{display:none!important}
+#photoImportDialog .photo-table{width:100%;table-layout:fixed}
+#photoImportDialog .photo-table :is(td,th):first-child{width:64px}
+#photoImportDialog .photo-table :is(td,th):nth-child(2){width:30%}
+#photoImportDialog .photo-preview{max-width:100%;height:auto;object-fit:contain}
+#photoImportDialog .photo-files{grid-template-columns:minmax(0,1fr)}
+#photoImportDialog #photoFiles{width:100%;max-width:100%;min-height:48px}
+@media(max-width:720px){#photoImportDialog{padding:12px}#photoImportDialog .photo-review-actions button{flex:1;min-height:44px}#photoImportDialog .photo-table :is(td,th):first-child{width:48px}#photoImportDialog .photo-table :is(td,th){padding:6px 4px;font-size:13px}#photoImportDialog .photo-table input:not([type=checkbox]){min-width:0;width:100%;font-size:16px}}
+</style></head><body><main><h1>바이킹 문명 시뮬레이터</h1><div class="legend"><span class="chip"></span>노란 칸에 입력</div><nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="city">도시 관리</button></nav><section id="panel-prod" class="panel active"><nav class="mobile-section-nav" aria-label="생산 계산기 섹션 바로가기"><a href="#stage0">기초 자원</a><a href="#stage1">중간 자원</a><a href="#stage2">상품</a></nav><section class="card" id="productionSettings" data-prod-settings>
 <div class="sectionbar"><h2 data-tip-key="생산 설정">생산 설정</h2><div class="title-actions">
 <button id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
 <button id="manualSave" data-setting-action="save" type="button">기준값 저장</button>
@@ -996,11 +1008,11 @@ main .panel table tr:is(.divider-top,.ui-group-divider)>:is(td,th){border-top:3p
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle">
 <div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div>
 <p class="photo-description">건물 목록과 보유량 화면을 한 번에 선택하세요. 분석한 값은 확인 후 적용할 수 있습니다. 보유량은 동맹 문화 생산물 탭과 상단 자원 표시줄이 함께 보이는 화면을 올려 주세요.</p><div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label></div></div><div class="bar photo-scan-actions"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>선택 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite"></span></div>
-<div id="photoReview" class="photo-review"></div>
+<div id="photoReviewActions" class="bar photo-review-actions" hidden><button id="photoCheckAll" type="button" disabled>전체 체크</button><button id="photoApply" type="button" disabled>적용</button></div><div id="photoReview" class="photo-review"></div>
 
 <p class="photo-description" id="tavernAllocationHelp" hidden>레벨 4 이상 선술집의 총수는 도시 관리에 반영됩니다. 벌꿀 술·건어물별 건물 수는 생산 계산기에서 따로 지정하세요.</p>
 <p id="photoApplyStatus" role="status" class="photo-description" hidden></p>
-<div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div>
+
 </dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle">
 <div class="modalhead"><h2 id="resetTitle">생산 계산기 초기화</h2><button type="button" data-close="resetDialog" aria-label="닫기">×</button><p class="note">생산 설정과 보유량을 초기화합니다. 도시 관리 입력값과 연구 계획은 유지됩니다.</p></div>
@@ -2536,4 +2548,26 @@ loadState();renderAll();saveState();syncSavedProduction();initTermTooltips();ini
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-</body></html>
+<script id="egypt-photo-ui-controller-20261210">
+(function(){
+ const dialog=document.getElementById('photoImportDialog'),review=document.getElementById('photoReview'),actions=document.getElementById('photoReviewActions'),all=document.getElementById('photoCheckAll'),apply=document.getElementById('photoApply');
+ if(!dialog||!review||!actions||!all||!apply)return;
+ function boxes(){return [...review.querySelectorAll('input[type=checkbox]')];}
+ function sync(){const list=boxes();actions.hidden=!list.length;all.disabled=!list.some(b=>!b.disabled);}
+ function valid(input){if(!input||!input.value.trim())return false;const t=input.value.trim().replace(/,/g,'');return /^\d+(?:\.\d+)?[KMkm]?$/.test(t);}
+ all.addEventListener('click',()=>{
+  const old=review.querySelector('#photoSelectAll')||[...review.querySelectorAll('button')].find(b=>b.textContent.trim()==='모두 선택');
+  if(old){old.click();sync();return;}
+  for(const b of boxes()){
+   const row=b.closest('tr');
+   const inputs=[...row.querySelectorAll('input:not([type=checkbox])')];
+   b.checked=!b.disabled&&inputs.length>0&&inputs.every(valid);
+   b.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  sync();
+ });
+ new MutationObserver(sync).observe(review,{childList:true,subtree:true});
+ review.addEventListener('change',sync);review.addEventListener('input',sync);
+ sync();
+})();
+</script></body></html>
