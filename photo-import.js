@@ -876,8 +876,10 @@
     const groups=new Map();
     for(const entry of findings){
       const building=entry.source==="buildings"?TYPES.buildings.find(item=>entry.id.startsWith(item.id+"_")):null;
-      const id=building?.id??entry.id;
-      if(!groups.has(id))groups.set(id,{id,label:building?.name??entry.label,building,entries:[]});
+      const separateLevel=building&&building.id!=="tavern"&&entry.id.includes("_mix_");
+      const id=separateLevel?entry.id:building?.id??entry.id;
+      const label=separateLevel?entry.label:building?.name??entry.label;
+      if(!groups.has(id))groups.set(id,{id,label,building,entries:[]});
       groups.get(id).entries.push(entry);
     }
     return [...groups.values()];
@@ -1024,7 +1026,7 @@
         const entries=mixed?[...group.entries].sort((a,b)=>a.id.localeCompare(b.id)):group.entries;
         for(const entry of entries){
           let line=values;
-          if(mixed){
+          if(mixed&&entries.length>1){
             line=document.createElement("div");
             line.className="photo-building-line";
             line.append(entry.id.split("_").at(-1)+"렙");
@@ -1053,7 +1055,7 @@
     });
     const hint=document.createElement("p");
     hint.className="photo-description";
-    hint.textContent="인식값을 확인하거나 수정한 뒤 적용할 항목을 체크하세요.";
+    hint.textContent="적용할 항목만 체크하세요. 체크를 해제한 항목의 기존 값은 유지됩니다.";
     table.append(header,body);root.append(table,hint);
     syncTavernHelp();
     $p("photoApply").disabled=false;
@@ -1177,7 +1179,10 @@
       const lv=values[id+"_lv"],count=values[id+"_count"];
       return lv===undefined||count===undefined?[]:[{lv,count}];
     }
-    function applyProduction(building,levels){
+    function hasUncheckedLevel(id){
+      return findings.some(entry=>entry.id.startsWith(id+"_mix_")&&values[entry.id]===undefined);
+    }
+    function applyProduction(building,levels,preserveOtherLevels=false){
       const basic=app.buildings[building],detail=app.details[building];
       const counts=new Map();
       for(const {lv,count} of levels){
@@ -1185,9 +1190,15 @@
         counts.set(level,(counts.get(level)??0)+count);
       }
       const [level]=counts.keys();
+      if(preserveOtherLevels){
+        const selectedLevels=new Set(counts.keys());
+        for(const row of configRows(building)){
+          if(row.count>0&&!selectedLevels.has(row.lv))counts.set(row.lv,(counts.get(row.lv)??0)+row.count);
+        }
+      }
       basic.lv=level;
       basic.mode=modeForLevel(building,level,basic.mode);
-      basic.bldgs=levels.reduce((sum,row)=>sum+row.count,0);
+      basic.bldgs=[...counts.values()].reduce((sum,count)=>sum+count,0);
       detail.enabled=counts.size>1;
       // Single-level imports use basic settings. Keep inactive custom rows
       // available for the user to restore by explicitly re-enabling details.
@@ -1213,6 +1224,12 @@
       const levels=importedLevels(item.id);
       if(!levels.length)continue;
       if(item.home){
+        const home=app.city.homes[item.home];
+        const previous=app.city.homeMix?.[item.home]??[home];
+        if(hasUncheckedLevel(item.id)){
+          const selectedLevels=new Set(levels.map(row=>row.lv));
+          levels.push(...previous.filter(row=>row.count>0&&!selectedLevels.has(row.lv)));
+        }
         const total=levels.reduce((sum,row)=>sum+row.count,0);
         const main=levels.reduce((max,row)=>row.count>max.count?row:max);
         app.city.homeMix??={};
@@ -1220,7 +1237,7 @@
         else delete app.city.homeMix[item.home];
         app.city.homes[item.home]={lv:main.lv,count:total};
       }else if(item.prod){
-        applyProduction(item.prod,levels);
+        applyProduction(item.prod,levels,hasUncheckedLevel(item.id));
         delete app.city.manual[cityOverrides[item.id]];
       }
     }
